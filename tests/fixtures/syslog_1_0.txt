@@ -1,0 +1,10 @@
+Nov  3 12:00:00 gw tinc.mynet[812]: Nodes:
+Nov  3 12:00:00 gw tinc.mynet[812]:  gw at MYSELF port 655 cipher 91 digest 64 maclength 4 compression 0 options 0 status 001e nexthop gw via gw pmtu 1518 (min 0 max 1518)
+Nov  3 12:00:00 gw tinc.mynet[812]:  site1 at 203.0.113.9 port 655 cipher 91 digest 64 maclength 4 compression 0 options 0 status 001e nexthop site1 via site1 pmtu 1500 (min 1500 max 1500)
+Nov  3 12:00:00 gw tinc.mynet[812]:  site2 at unknown port unknown cipher 0 digest 0 maclength 0 compression 0 options 0 status 0000 nexthop site2 via site2 pmtu 1518 (min 0 max 1518)
+Nov  3 12:00:00 gw tinc.mynet[812]: Edges:
+Nov  3 12:00:00 gw tinc.mynet[812]:  gw to site1 at 203.0.113.9 port 655 options 0 weight 31
+Nov  3 12:00:00 gw tinc.mynet[812]:  site1 to gw at 192.0.2.1 port 655 options 0 weight 31
+Nov  3 12:00:00 gw tinc.mynet[812]: Subnet list:
+Nov  3 12:00:00 gw tinc.mynet[812]:  192.168.0.0/24 owner gw
+Nov  3 12:00:00 gw tinc.mynet[812]:  192.168.1.0/24 owner site1

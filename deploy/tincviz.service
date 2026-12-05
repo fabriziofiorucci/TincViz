@@ -1,0 +1,25 @@
+# /etc/systemd/system/tincviz.service
+# Serves the live map of the tinc network "mynet" on http://127.0.0.1:8080/
+# Put nginx/Caddy/Traefik in front of it for TLS if you expose it beyond localhost.
+[Unit]
+Description=tincviz - live tinc VPN map
+After=network-online.target tinc@mynet.service
+Wants=network-online.target
+
+[Service]
+# Reading tincd's control socket needs root (or membership of the group that owns it).
+# Using --sudo with a dedicated user is also an option; see the README.
+User=root
+Environment=TINCVIZ_AUTH=ops:change-me
+ExecStart=/usr/local/bin/tincviz serve --host 127.0.0.1 --port 8080 --quiet live -n mynet
+Restart=on-failure
+RestartSec=5
+
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

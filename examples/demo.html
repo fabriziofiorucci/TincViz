@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>acme-mesh - tinc network</title>
+<style>
+:root{--bg:#0b1220;--panel:#111a2e;--line:#1f2b45;--fg:#e5e9f0;--muted:#8b97ab;--accent:#38bdf8;--up:#34d399;--down:#f87171;--unk:#7c8aa5;--link:#5b6b86;--warn:#fbbf24;--cfg:#a78bfa;--in:#22d3ee;--out:#f472b6}
+[data-theme=light]{--bg:#f6f8fb;--panel:#ffffff;--line:#dde3ee;--fg:#111827;--muted:#5b6475;--accent:#0284c7;--up:#16a34a;--down:#dc2626;--unk:#64748b;--link:#94a3b8;--warn:#d97706;--cfg:#7c3aed;--in:#0891b2;--out:#db2777}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:16px;margin:0}
+header .stats{color:var(--muted)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
+input[type=search]{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;width:200px}
+button,label.chk{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer;font:inherit}
+button:hover{border-color:var(--accent)}
+label.chk{display:inline-flex;gap:6px;align-items:center}
+main{flex:1;display:flex;min-height:0}
+#stage{flex:1;min-width:0;position:relative}
+#stage svg{display:block;width:100%;height:100%;cursor:default}
+aside{width:320px;border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:14px 16px}
+aside h2{margin:0 0 2px;font-size:17px}
+aside .hint{color:var(--muted)}
+aside dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:12px 0}
+aside dt{color:var(--muted)}
+aside dd{margin:0;word-break:break-word}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;border:1px solid var(--line)}
+.pill.up{color:var(--up);border-color:var(--up)}.pill.down{color:var(--down);border-color:var(--down)}.pill.unknown{color:var(--unk)}
+.nb{display:inline-block;margin:2px 4px 2px 0;padding:1px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--line);cursor:pointer}
+.nb:hover{border-color:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:18px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:50%;display:inline-block}
+.sw.up{background:var(--up)}.sw.down{background:var(--down)}.sw.unknown{background:var(--unk)}
+.sw.local{background:transparent;border:2px solid var(--accent)}
+.sl{width:24px;height:0;display:inline-block;border-top:3px solid var(--link)}
+.sl.oneway{border-top:3px dashed var(--warn)}.sl.configured{border-top:3px dotted var(--cfg)}
+.sw.in{background:var(--in);border-radius:3px;height:5px}.sw.out{background:var(--out);border-radius:3px;height:5px}
+.legend .lg-tr{display:none}body.tr-on .legend .lg-tr{display:inline-flex}
+select{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit}
+.talk{margin-top:14px}.talk h3{margin:0 0 6px;font-size:13px}
+.talk-row{display:grid;grid-template-columns:92px 1fr;gap:2px 8px;align-items:center;padding:3px 0;cursor:pointer;border-radius:4px}
+.talk-row:hover{background:var(--bg)}
+.talk-row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.talk-row .bars{display:flex;flex-direction:column;gap:2px}
+.talk-row .bar{height:5px;border-radius:3px;min-width:1px}
+.talk-row .bar.in{background:var(--in)}.talk-row .bar.out{background:var(--out)}
+.talk-row .val{grid-column:2;color:var(--muted);font-size:11px;margin-top:-1px}
+.spark{margin:8px 0}.spark svg{width:100%;height:auto;display:block}
+.spark .cap{color:var(--muted);font-size:11px}
+.live{color:var(--up)}.live.warn{color:var(--warn)}
+#banner{padding:8px 16px;background:var(--warn);color:#111;display:flex;gap:10px;align-items:center}
+#banner button{border-color:#111;color:#111;background:transparent}
+footer{padding:6px 16px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);background:var(--panel)}
+@media (max-width:800px){main{flex-direction:column}aside{width:auto;max-height:40%;border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>acme-mesh</h1>
+  <span class="stats">18 nodes · 20 links · 1 unreachable · 1 one-directional</span>
+  <span id="live-status" class="stats live" hidden></span>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search name, subnet, IP…" aria-label="Search">
+    <label class="chk"><input type="checkbox" id="t-labels" checked> labels</label>
+    <label class="chk"><input type="checkbox" id="t-sub" checked> subnets</label>
+    <label class="chk"><input type="checkbox" id="t-w" > weights</label>
+    <label class="chk" id="l-tr"><input type="checkbox" id="t-tr"> traffic</label>
+    <select id="s-tr" title="Traffic metric"><option value="total">total</option><option value="rate">rate</option></select>
+    <button id="b-theme" title="Toggle light/dark">◐ theme</button>
+    <button id="b-reset" title="Reset zoom and pan">⤢ reset view</button>
+    <button id="b-svg">⤓ SVG</button>
+    <button id="b-png">⤓ PNG</button>
+  </div>
+</header>
+<div id="banner" hidden></div>
+<main>
+  <div id="stage"><svg xmlns="http://www.w3.org/2000/svg" class="tv responsive" viewBox="0 0 1200 800" width="100%" height="100%" role="img" aria-label="tinc network acme-mesh" preserveAspectRatio="xMidYMid meet">
+<style>
+.tv{--bg:#0b1220;--fg:#e5e9f0;--muted:#8b97ab;--up:#34d399;--down:#f87171;--unk:#7c8aa5;--local:#38bdf8;--link:#5b6b86;--warn:#fbbf24;--cfg:#a78bfa;--hl:#fde047;--halo:#0b1220;--in:#22d3ee;--out:#f472b6;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+.tv.light{--bg:#f6f8fb;--fg:#111827;--muted:#5b6475;--up:#16a34a;--down:#dc2626;--unk:#64748b;--local:#0284c7;--link:#94a3b8;--warn:#d97706;--cfg:#7c3aed;--halo:#f6f8fb;--in:#0891b2;--out:#db2777}
+.tv.responsive{background:var(--bg)}
+.tv .tv-bg{fill:var(--bg)}
+.tv .tv-title{fill:var(--fg);font-size:22px;font-weight:700}
+.tv .tv-subtitle{fill:var(--muted);font-size:13px}
+.tv .tv-link .vis{stroke:var(--link);fill:none;stroke-linecap:round;opacity:.85}
+.tv .tv-link .hit{stroke:var(--link);stroke-opacity:0;stroke-width:12;fill:none}
+.tv .tv-link.oneway .vis{stroke:var(--warn);stroke-dasharray:8 6}
+.tv .tv-link.configured .vis{stroke:var(--cfg);stroke-dasharray:3 6}
+.tv .tv-link.hl .vis{stroke:var(--hl);opacity:1}
+.tv .tv-link.path .vis{stroke:var(--hl);stroke-width:5;stroke-dasharray:none;opacity:1}
+.tv .tv-wlabel{display:none;fill:var(--muted);font-size:10px;text-anchor:middle}
+.tv .tv-wlabel.halo{fill:var(--halo);stroke:var(--halo);stroke-width:3px}
+.tv.show-w .tv-wlabel{display:block}
+.tv .tv-node{cursor:grab}
+.tv .tv-node .body{stroke:var(--halo);stroke-width:3}
+.tv .tv-node.up .body{fill:var(--up)}
+.tv .tv-node.down .body{fill:var(--down)}
+.tv .tv-node.unknown .body{fill:var(--unk)}
+.tv .tv-node .ring{fill:none;stroke:var(--local);stroke-width:2.5}
+.tv .tv-node:hover .body{filter:brightness(1.15)}
+.tv .tv-node.sel .body{stroke:var(--hl)}
+.tv .tv-label,.tv .tv-sub{text-anchor:middle;pointer-events:none}
+.tv .tv-label{fill:var(--fg);font-size:13px;font-weight:600}
+.tv .tv-sub{fill:var(--muted);font-size:10.5px}
+.tv .tv-label.halo,.tv .tv-sub.halo{fill:var(--halo);stroke:var(--halo);stroke-width:4px;stroke-linejoin:round}
+.tv.hide-labels .tv-label,.tv.hide-labels .tv-sub,.tv.hide-sub .tv-sub,.tv.hide-labels .tv-tt{display:none}
+.tv .tr-track{fill:var(--link);opacity:.3}
+.tv .tr-in{fill:var(--in)}.tv .tr-out{fill:var(--out)}
+.tv .tv-tt{fill:var(--muted);font-size:10px;text-anchor:middle;pointer-events:none}
+.tv .tv-tt.halo{fill:var(--halo);stroke:var(--halo);stroke-width:4px;stroke-linejoin:round}
+.tv:not(.show-traffic) .tv-traffic{display:none}
+.tv .lg-in{fill:var(--in)}.tv .lg-out{fill:var(--out)}
+.tv.has-hl .tv-node:not(.hl),.tv.has-hl .tv-link:not(.hl){opacity:.18}
+.tv .dim{opacity:.12}
+.tv .tv-legend text{fill:var(--muted);font-size:12px}
+.tv .lg-up{fill:var(--up)}.tv .lg-down{fill:var(--down)}.tv .lg-unknown{fill:var(--unk)}
+.tv .lg-local{fill:none;stroke:var(--local);stroke-width:2.5}
+.tv .lgl{stroke:var(--link);stroke-width:2.5;stroke-linecap:round}
+.tv .lgl.oneway{stroke:var(--warn);stroke-dasharray:6 4}
+.tv .lgl.configured{stroke:var(--cfg);stroke-dasharray:2 5}
+</style>
+<g class="tv-links">
+<g class="tv-link bidir" data-a="ams01" data-b="fra01" data-w="9" data-usable="1"><title>ams01 ⇄ fra01 · weight 9</title><line class="hit" x1="592.0" y1="213.5" x2="563.1" y2="420.2"/><line class="vis" x1="592.0" y1="213.5" x2="563.1" y2="420.2" stroke-width="2.8"/><text class="tv-wlabel halo" x="577.6" y="312.9">9</text><text class="tv-wlabel" x="577.6" y="312.9">9</text></g>
+<g class="tv-link bidir" data-a="ams01" data-b="home_lab" data-w="33" data-usable="1"><title>ams01 ⇄ home_lab · weight 33</title><line class="hit" x1="592.0" y1="213.5" x2="765.6" y2="307.2"/><line class="vis" x1="592.0" y1="213.5" x2="765.6" y2="307.2" stroke-width="1.8"/><text class="tv-wlabel halo" x="678.8" y="256.3">33</text><text class="tv-wlabel" x="678.8" y="256.3">33</text></g>
+<g class="tv-link bidir" data-a="ams01" data-b="laptop_bo" data-w="117" data-usable="1"><title>ams01 ⇄ laptop_bo · weight 117</title><line class="hit" x1="592.0" y1="213.5" x2="406.3" y2="118.5"/><line class="vis" x1="592.0" y1="213.5" x2="406.3" y2="118.5" stroke-width="1.5"/><text class="tv-wlabel halo" x="499.2" y="162.0">117</text><text class="tv-wlabel" x="499.2" y="162.0">117</text></g>
+<g class="tv-link bidir" data-a="ams01" data-b="laptop_flo" data-w="25" data-usable="1"><title>ams01 ⇄ laptop_flo · weight 25</title><line class="hit" x1="592.0" y1="213.5" x2="530.0" y2="60.0"/><line class="vis" x1="592.0" y1="213.5" x2="530.0" y2="60.0" stroke-width="1.9"/><text class="tv-wlabel halo" x="561.0" y="132.7">25</text><text class="tv-wlabel" x="561.0" y="132.7">25</text></g>
+<g class="tv-link bidir" data-a="ams01" data-b="nyc01" data-w="79" data-usable="1"><title>ams01 ⇄ nyc01 · weight 79</title><line class="hit" x1="592.0" y1="213.5" x2="449.1" y2="357.9"/><line class="vis" x1="592.0" y1="213.5" x2="449.1" y2="357.9" stroke-width="1.6"/><text class="tv-wlabel halo" x="520.6" y="281.7">79</text><text class="tv-wlabel" x="520.6" y="281.7">79</text></g>
+<g class="tv-link bidir" data-a="ams01" data-b="office_cork" data-w="26" data-usable="1"><title>ams01 ⇄ office_cork · weight 26</title><line class="hit" x1="592.0" y1="213.5" x2="691.5" y2="74.4"/><line class="vis" x1="592.0" y1="213.5" x2="691.5" y2="74.4" stroke-width="1.9"/><text class="tv-wlabel halo" x="641.8" y="139.9">26</text><text class="tv-wlabel" x="641.8" y="139.9">26</text></g>
+<g class="tv-link bidir" data-a="ams01" data-b="office_dub" data-w="21" data-usable="1"><title>ams01 ⇄ office_dub · weight 21</title><line class="hit" x1="592.0" y1="213.5" x2="775.1" y2="119.1"/><line class="vis" x1="592.0" y1="213.5" x2="775.1" y2="119.1" stroke-width="2.0"/><text class="tv-wlabel halo" x="683.5" y="162.3">21</text><text class="tv-wlabel" x="683.5" y="162.3">21</text></g>
+<g class="tv-link bidir" data-a="dc_tokyo" data-b="sin01" data-w="68" data-usable="1"><title>dc_tokyo ⇄ sin01 · weight 68</title><line class="hit" x1="925.9" y1="559.5" x2="703.1" y2="500.1"/><line class="vis" x1="925.9" y1="559.5" x2="703.1" y2="500.1" stroke-width="1.6"/><text class="tv-wlabel halo" x="814.5" y="525.8">68</text><text class="tv-wlabel" x="814.5" y="525.8">68</text></g>
+<g class="tv-link bidir" data-a="fra01" data-b="home_lab" data-w="18" data-usable="1"><title>fra01 ⇄ home_lab · weight 18</title><line class="hit" x1="563.1" y1="420.2" x2="765.6" y2="307.2"/><line class="vis" x1="563.1" y1="420.2" x2="765.6" y2="307.2" stroke-width="2.1"/><text class="tv-wlabel halo" x="664.4" y="359.7">18</text><text class="tv-wlabel" x="664.4" y="359.7">18</text></g>
+<g class="tv-link bidir" data-a="fra01" data-b="laptop_ana" data-w="68" data-usable="1"><title>fra01 ⇄ laptop_ana · weight 68</title><line class="hit" x1="563.1" y1="420.2" x2="575.2" y2="570.0"/><line class="vis" x1="563.1" y1="420.2" x2="575.2" y2="570.0" stroke-width="1.6"/><text class="tv-wlabel halo" x="569.1" y="491.1">68</text><text class="tv-wlabel" x="569.1" y="491.1">68</text></g>
+<g class="tv-link bidir" data-a="fra01" data-b="laptop_ed" data-w="29" data-usable="1"><title>fra01 ⇄ laptop_ed · weight 29</title><line class="hit" x1="563.1" y1="420.2" x2="430.9" y2="560.7"/><line class="vis" x1="563.1" y1="420.2" x2="430.9" y2="560.7" stroke-width="1.8"/><text class="tv-wlabel halo" x="497.0" y="486.5">29</text><text class="tv-wlabel" x="497.0" y="486.5">29</text></g>
+<g class="tv-link bidir" data-a="fra01" data-b="nyc01" data-w="88" data-usable="1"><title>fra01 ⇄ nyc01 · weight 88</title><line class="hit" x1="563.1" y1="420.2" x2="449.1" y2="357.9"/><line class="vis" x1="563.1" y1="420.2" x2="449.1" y2="357.9" stroke-width="1.5"/><text class="tv-wlabel halo" x="506.1" y="385.1">88</text><text class="tv-wlabel" x="506.1" y="385.1">88</text></g>
+<g class="tv-link bidir" data-a="fra01" data-b="office_ber" data-w="14" data-usable="1"><title>fra01 ⇄ office_ber · weight 14</title><line class="hit" x1="563.1" y1="420.2" x2="348.2" y2="487.8"/><line class="vis" x1="563.1" y1="420.2" x2="348.2" y2="487.8" stroke-width="2.3"/><text class="tv-wlabel halo" x="455.6" y="450.0">14</text><text class="tv-wlabel" x="455.6" y="450.0">14</text></g>
+<g class="tv-link bidir" data-a="fra01" data-b="sin01" data-w="162" data-usable="1"><title>fra01 ⇄ sin01 · weight 162</title><line class="hit" x1="563.1" y1="420.2" x2="703.1" y2="500.1"/><line class="vis" x1="563.1" y1="420.2" x2="703.1" y2="500.1" stroke-width="1.5"/><text class="tv-wlabel halo" x="633.1" y="456.2">162</text><text class="tv-wlabel" x="633.1" y="456.2">162</text></g>
+<g class="tv-link oneway" data-a="home_lab" data-b="sensor_hub" data-w="5" data-usable="0"><title>sensor_hub → home_lab only (no return edge) · weight 5</title><line class="hit" x1="765.6" y1="307.2" x2="1002.9" y2="283.3"/><line class="vis" x1="765.6" y1="307.2" x2="1002.9" y2="283.3" stroke-width="4.0"/><text class="tv-wlabel halo" x="884.3" y="291.3">5</text><text class="tv-wlabel" x="884.3" y="291.3">5</text></g>
+<g class="tv-link bidir" data-a="laptop_cy" data-b="nyc01" data-w="23" data-usable="1"><title>laptop_cy ⇄ nyc01 · weight 23</title><line class="hit" x1="197.1" y1="385.4" x2="449.1" y2="357.9"/><line class="vis" x1="197.1" y1="385.4" x2="449.1" y2="357.9" stroke-width="2.0"/><text class="tv-wlabel halo" x="323.1" y="367.6">23</text><text class="tv-wlabel" x="323.1" y="367.6">23</text></g>
+<g class="tv-link bidir" data-a="laptop_di" data-b="sin01" data-w="51" data-usable="1"><title>laptop_di ⇄ sin01 · weight 51</title><line class="hit" x1="798.4" y1="645.0" x2="703.1" y2="500.1"/><line class="vis" x1="798.4" y1="645.0" x2="703.1" y2="500.1" stroke-width="1.7"/><text class="tv-wlabel halo" x="750.7" y="568.6">51</text><text class="tv-wlabel" x="750.7" y="568.6">51</text></g>
+<g class="tv-link bidir" data-a="nyc01" data-b="office_sfo" data-w="70" data-usable="1"><title>nyc01 ⇄ office_sfo · weight 70</title><line class="hit" x1="449.1" y1="357.9" x2="233.6" y2="286.4"/><line class="vis" x1="449.1" y1="357.9" x2="233.6" y2="286.4" stroke-width="1.6"/><text class="tv-wlabel halo" x="341.4" y="318.1">70</text><text class="tv-wlabel" x="341.4" y="318.1">70</text></g>
+<g class="tv-link bidir" data-a="nyc01" data-b="sin01" data-w="231" data-usable="1"><title>nyc01 ⇄ sin01 · weight 231</title><line class="hit" x1="449.1" y1="357.9" x2="703.1" y2="500.1"/><line class="vis" x1="449.1" y1="357.9" x2="703.1" y2="500.1" stroke-width="1.5"/><text class="tv-wlabel halo" x="576.1" y="425.0">231</text><text class="tv-wlabel" x="576.1" y="425.0">231</text></g>
+<g class="tv-link bidir" data-a="office_cork" data-b="office_dub" data-w="8" data-usable="1"><title>office_cork ⇄ office_dub · weight 8</title><line class="hit" x1="691.5" y1="74.4" x2="775.1" y2="119.1"/><line class="vis" x1="691.5" y1="74.4" x2="775.1" y2="119.1" stroke-width="3.0"/><text class="tv-wlabel halo" x="733.3" y="92.8">8</text><text class="tv-wlabel" x="733.3" y="92.8">8</text></g>
+</g>
+<g class="tv-nodes">
+<g class="tv-node up" data-name="ams01" data-x="592.0" data-y="213.5" transform="translate(592.0,213.5)"><title>ams01
+reachable
+address: 203.0.113.20:655
+subnets: 10.10.2.0/24
+next hop: ams01
+received: 4.6 GiB · sent: 2.6 GiB
+links: 7</title><circle class="body" r="20.9"/><text class="tv-label halo" y="37.9">ams01</text><text class="tv-label" y="37.9">ams01</text><text class="tv-sub halo" y="51.9">10.10.2.0/24</text><text class="tv-sub" y="51.9">10.10.2.0/24</text></g>
+<g class="tv-node up" data-name="dc_tokyo" data-x="925.9" data-y="559.5" transform="translate(925.9,559.5)"><title>dc_tokyo
+reachable
+address: 198.51.100.132:655
+subnets: 10.20.5.0/24
+next hop: sin01
+received: 1.2 GiB · sent: 3.2 GiB
+links: 1</title><circle class="body" r="16.0"/><text class="tv-label halo" y="33.0">dc_tokyo</text><text class="tv-label" y="33.0">dc_tokyo</text><text class="tv-sub halo" y="47.0">10.20.5.0/24</text><text class="tv-sub" y="47.0">10.20.5.0/24</text></g>
+<g class="tv-node up local" data-name="fra01" data-x="563.1" data-y="420.2" transform="translate(563.1,420.2)"><title>fra01 (local node)
+reachable
+address: 203.0.113.10:655
+subnets: 10.10.1.0/24
+links: 7</title><circle class="ring" r="26.9"/><circle class="body" r="20.9"/><text class="tv-label halo" y="37.9">fra01</text><text class="tv-label" y="37.9">fra01</text><text class="tv-sub halo" y="51.9">10.10.1.0/24</text><text class="tv-sub" y="51.9">10.10.1.0/24</text></g>
+<g class="tv-node up" data-name="home_lab" data-x="765.6" data-y="307.2" transform="translate(765.6,307.2)"><title>home_lab
+reachable
+address: 198.51.100.116:655
+subnets: 10.30.1.0/24
+next hop: home_lab
+received: 6.1 GiB · sent: 7.5 GiB
+links: 3</title><circle class="body" r="18.2"/><text class="tv-label halo" y="35.2">home_lab</text><text class="tv-label" y="35.2">home_lab</text><text class="tv-sub halo" y="49.2">10.30.1.0/24</text><text class="tv-sub" y="49.2">10.30.1.0/24</text></g>
+<g class="tv-node up" data-name="laptop_ana" data-x="575.2" data-y="570.0" transform="translate(575.2,570.0)"><title>laptop_ana
+reachable
+subnets: 10.99.1.1/32
+next hop: laptop_ana
+received: 8.5 GiB · sent: 1.7 GiB
+links: 1</title><circle class="body" r="16.0"/><text class="tv-label halo" y="33.0">laptop_ana</text><text class="tv-label" y="33.0">laptop_ana</text><text class="tv-sub halo" y="47.0">10.99.1.1/32</text><text class="tv-sub" y="47.0">10.99.1.1/32</text></g>
+<g class="tv-node up" data-name="laptop_bo" data-x="406.3" data-y="118.5" transform="translate(406.3,118.5)"><title>laptop_bo
+reachable
+subnets: 10.99.2.1/32
+next hop: ams01
+received: 2.7 GiB · sent: 5.3 GiB
+links: 1</title><circle class="body" r="16.0"/><text class="tv-label halo" y="33.0">laptop_bo</text><text class="tv-label" y="33.0">laptop_bo</text><text class="tv-sub halo" y="47.0">10.99.2.1/32</text><text class="tv-sub" y="47.0">10.99.2.1/32</text></g>
+<g class="tv-node up" data-name="laptop_cy" data-x="197.1" data-y="385.4" transform="translate(197.1,385.4)"><title>laptop_cy
+reachable
+subnets: 10.99.3.1/32
+next hop: nyc01
+received: 1.8 GiB · sent: 3.4 GiB
+links: 1</title><circle class="body" r="16.0"/><text class="tv-label halo" y="33.0">laptop_cy</text><text class="tv-label" y="33.0">laptop_cy</text><text class="tv-sub halo" y="47.0">10.99.3.1/32</text><text class="tv-sub" y="47.0">10.99.3.1/32</text></g>
+<g class="tv-node up" data-name="laptop_di" data-x="798.4" data-y="645.0" transform="translate(798.4,645.0)"><title>laptop_di
+reachable
+subnets: 10.99.4.1/32
+next hop: sin01
+received: 8.2 GiB · sent: 6.8 GiB
+links: 1</title><circle class="body" r="16.0"/><text class="tv-label halo" y="33.0">laptop_di</text><text class="tv-label" y="33.0">laptop_di</text><text class="tv-sub halo" y="47.0">10.99.4.1/32</text><text class="tv-sub" y="47.0">10.99.4.1/32</text></g>
+<g class="tv-node up" data-name="laptop_ed" data-x="430.9" data-y="560.7" transform="translate(430.9,560.7)"><title>laptop_ed
+reachable
+subnets: 10.99.5.1/32
+next hop: laptop_ed
+received: 6.9 GiB · sent: 1.4 GiB
+links: 1</title><circle class="body" r="16.0"/><text class="tv-label halo" y="33.0">laptop_ed</text><text class="tv-label" y="33.0">laptop_ed</text><text class="tv-sub halo" y="47.0">10.99.5.1/32</text><text class="tv-sub" y="47.0">10.99.5.1/32</text></g>
+<g class="tv-node up" data-name="laptop_flo" data-x="530.0" data-y="60.0" transform="translate(530.0,60.0)"><title>laptop_flo
+reachable
+subnets: 10.99.6.1/32
+next hop: ams01
+received: 2.0 GiB · sent: 1.2 GiB
+links: 1</title><circle class="body" r="16.0"/><text class="tv-label halo" y="33.0">laptop_flo</text><text class="tv-label" y="33.0">laptop_flo</text><text class="tv-sub halo" y="47.0">10.99.6.1/32</text><text class="tv-sub" y="47.0">10.99.6.1/32</text></g>
+<g class="tv-node up" data-name="nyc01" data-x="449.1" data-y="357.9" transform="translate(449.1,357.9)"><title>nyc01
+reachable
+address: 198.51.100.30:655
+subnets: 10.10.3.0/24
+next hop: nyc01
+received: 2.3 GiB · sent: 880.4 MiB
+links: 5</title><circle class="body" r="19.7"/><text class="tv-label halo" y="36.7">nyc01</text><text class="tv-label" y="36.7">nyc01</text><text class="tv-sub halo" y="50.7">10.10.3.0/24</text><text class="tv-sub" y="50.7">10.10.3.0/24</text></g>
+<g class="tv-node up" data-name="office_ber" data-x="348.2" data-y="487.8" transform="translate(348.2,487.8)"><title>office_ber
+reachable
+address: 198.51.100.86:655
+subnets: 10.20.3.0/24
+next hop: office_ber
+received: 8.4 GiB · sent: 4.8 GiB
+links: 1</title><circle class="body" r="16.0"/><text class="tv-label halo" y="33.0">office_ber</text><text class="tv-label" y="33.0">office_ber</text><text class="tv-sub halo" y="47.0">10.20.3.0/24</text><text class="tv-sub" y="47.0">10.20.3.0/24</text></g>
+<g class="tv-node up" data-name="office_cork" data-x="691.5" data-y="74.4" transform="translate(691.5,74.4)"><title>office_cork
+reachable
+address: 198.51.100.114:655
+subnets: 10.20.2.0/24
+next hop: ams01
+received: 1.7 GiB · sent: 2.2 GiB
+links: 2</title><circle class="body" r="17.2"/><text class="tv-label halo" y="34.2">office_cork</text><text class="tv-label" y="34.2">office_cork</text><text class="tv-sub halo" y="48.2">10.20.2.0/24</text><text class="tv-sub" y="48.2">10.20.2.0/24</text></g>
+<g class="tv-node up" data-name="office_dub" data-x="775.1" data-y="119.1" transform="translate(775.1,119.1)"><title>office_dub
+reachable
+address: 198.51.100.201:655
+subnets: 10.20.1.0/24
+next hop: ams01
+received: 3.8 GiB · sent: 1.6 GiB
+links: 2</title><circle class="body" r="17.2"/><text class="tv-label halo" y="34.2">office_dub</text><text class="tv-label" y="34.2">office_dub</text><text class="tv-sub halo" y="48.2">10.20.1.0/24</text><text class="tv-sub" y="48.2">10.20.1.0/24</text></g>
+<g class="tv-node up" data-name="office_sfo" data-x="233.6" data-y="286.4" transform="translate(233.6,286.4)"><title>office_sfo
+reachable
+address: 198.51.100.55:655
+subnets: 10.20.4.0/24
+next hop: nyc01
+received: 2.5 GiB · sent: 6.1 GiB
+links: 1</title><circle class="body" r="16.0"/><text class="tv-label halo" y="33.0">office_sfo</text><text class="tv-label" y="33.0">office_sfo</text><text class="tv-sub halo" y="47.0">10.20.4.0/24</text><text class="tv-sub" y="47.0">10.20.4.0/24</text></g>
+<g class="tv-node down" data-name="pi_garage" data-x="600.0" data-y="730.0" transform="translate(600.0,730.0)"><title>pi_garage
+unreachable
+subnets: 10.30.2.0/24
+links: 0</title><circle class="body" r="13.0"/><text class="tv-label halo" y="30.0">pi_garage</text><text class="tv-label" y="30.0">pi_garage</text><text class="tv-sub halo" y="44.0">10.30.2.0/24</text><text class="tv-sub" y="44.0">10.30.2.0/24</text></g>
+<g class="tv-node up" data-name="sensor_hub" data-x="1002.9" data-y="283.3" transform="translate(1002.9,283.3)"><title>sensor_hub
+reachable
+address: 192.0.2.77:655
+subnets: 10.30.3.0/24
+received: 4.7 GiB · sent: 6.2 GiB
+links: 1</title><circle class="body" r="16.0"/><text class="tv-label halo" y="33.0">sensor_hub</text><text class="tv-label" y="33.0">sensor_hub</text><text class="tv-sub halo" y="47.0">10.30.3.0/24</text><text class="tv-sub" y="47.0">10.30.3.0/24</text></g>
+<g class="tv-node up" data-name="sin01" data-x="703.1" data-y="500.1" transform="translate(703.1,500.1)"><title>sin01
+reachable
+address: 192.0.2.40:655
+subnets: 10.10.4.0/24
+next hop: sin01
+received: 8.4 GiB · sent: 1.7 GiB
+links: 4</title><circle class="body" r="19.0"/><text class="tv-label halo" y="36.0">sin01</text><text class="tv-label" y="36.0">sin01</text><text class="tv-sub halo" y="50.0">10.10.4.0/24</text><text class="tv-sub" y="50.0">10.10.4.0/24</text></g>
+</g>
+</svg>
+</div>
+  <aside id="panel">
+    <h2>acme-mesh</h2>
+    <p class="hint">Drag nodes to rearrange · scroll to zoom · drag the background to pan · click a node for details · <b>Shift+click</b> a second node for the shortest path.</p>
+    <div class="legend"><span><i class="sw up"></i>reachable</span><span><i class="sw down"></i>unreachable</span><span><i class="sw local"></i>local node</span><span><i class="sl bidir"></i>link (both directions)</span><span><i class="sl oneway"></i>one direction only</span><span class="lg-tr"><i class="sw in"></i>received ↓</span><span class="lg-tr"><i class="sw out"></i>sent ↑</span></div>
+  </aside>
+</main>
+<footer>Generated by tincviz 0.3.0 on 2026-12-05 20:22 UTC · source: demo</footer>
+<script type="application/json" id="tv-data">{"name": "acme-mesh", "mode": "router", "nodes": {"ams01": {"name": "ams01", "reachable": true, "local": false, "address": "203.0.113.20", "port": 655, "subnets": ["10.10.2.0/24"], "nexthop": "ams01", "via": "ams01", "distance": 1, "pmtu": 1446, "rx_packets": 5493177, "rx_bytes": 4943859575, "tx_packets": 3107491, "tx_bytes": 2796742288, "rx_rate": null, "tx_rate": null, "tcponly": false, "indirect": false, "key_types": ["ed25519"], "has_host_file": true}, "dc_tokyo": {"name": "dc_tokyo", "reachable": true, "local": false, "address": "198.51.100.132", "port": 655, "subnets": ["10.20.5.0/24"], "nexthop": "sin01", "via": "dc_tokyo", "distance": 2, "pmtu": 1473, "rx_packets": 1431654, "rx_bytes": 1288489453, "tx_packets": 3792037, "tx_bytes": 3412833895, "rx_rate": null, "tx_rate": null, "tcponly": false, "indirect": false, "key_types": ["ed25519"], "has_host_file": true}, "fra01": {"name": "fra01", "reachable": true, "local": true, "address": "203.0.113.10", "port": 655, "subnets": ["10.10.1.0/24"], "nexthop": "fra01", "via": "fra01", "distance": 0, "pmtu": 1459, "rx_packets": null, "rx_bytes": null, "tx_packets": null, "tx_bytes": null, "rx_rate": null, "tx_rate": null, "tcponly": false, "indirect": false, "key_types": ["ed25519"], "has_host_file": true}, "home_lab": {"name": "home_lab", "reachable": true, "local": false, "address": "198.51.100.116", "port": 655, "subnets": ["10.30.1.0/24"], "nexthop": "home_lab", "via": "home_lab", "distance": 1, "pmtu": 1409, "rx_packets": 7279632, "rx_bytes": 6551669089, "tx_packets": 8949615, "tx_bytes": 8054654215, "rx_rate": null, "tx_rate": null, "tcponly": false, "indirect": false, "key_types": ["ed25519"], "has_host_file": true}, "laptop_ana": {"name": "laptop_ana", "reachable": true, "local": false, "address": null, "port": null, "subnets": ["10.99.1.1/32"], "nexthop": "laptop_ana", "via": "laptop_ana", "distance": 1, "pmtu": 1462, "rx_packets": 10108914, "rx_bytes": 9098023248, "tx_packets": 1996470, "tx_bytes": 1796823848, "rx_rate": null, "tx_rate": null, "tcponly": false, "indirect": false, "key_types": ["ed25519"], "has_host_file": true}, "laptop_bo": {"name": "laptop_bo", "reachable": true, "local": false, "address": null, "port": null, "subnets": ["10.99.2.1/32"], "nexthop": "ams01", "via": "laptop_bo", "distance": 2, "pmtu": 1474, "rx_packets": 3189961, "rx_bytes": 2870965264, "tx_packets": 6270558, "tx_bytes": 5643502604, "rx_rate": null, "tx_rate": null, "tcponly": false, "indirect": false, "key_types": ["ed25519"], "has_host_file": true}, "laptop_cy": {"name": "laptop_cy", "reachable": true, "local": false, "address": null, "port": null, "subnets": ["10.99.3.1/32"], "nexthop": "nyc01", "via": "laptop_cy", "distance": 2, "pmtu": 1485, "rx_packets": 2178207, "rx_bytes": 1960386986, "tx_packets": 4009593, "tx_bytes": 3608634174, "rx_rate": null, "tx_rate": null, "tcponly": false, "indirect": false, "key_types": ["ed25519"], "has_host_file": true}, "laptop_di": {"name": "laptop_di", "reachable": true, "local": false, "address": null, "port": null, "subnets": ["10.99.4.1/32"], "nexthop": "sin01", "via": "laptop_di", "distance": 2, "pmtu": 1457, "rx_packets": 9835008, "rx_bytes": 8851507787, "tx_packets": 8120947, "tx_bytes": 7308852598, "rx_rate": null, "tx_rate": null, "tcponly": false, "indirect": false, "key_types": ["ed25519"], "has_host_file": true}, "laptop_ed": {"name": "laptop_ed", "reachable": true, "local": false, "address": null, "port": null, "subnets": ["10.99.5.1/32"], "nexthop": "laptop_ed", "via": "laptop_ed", "distance": 1, "pmtu": 1478, "rx_packets": 8193178, "rx_bytes": 7373860242, "tx_packets": 1657084, "tx_bytes": 1491376253, "rx_rate": null, "tx_rate": null, "tcponly": false, "indirect": false, "key_types": ["ed25519"], "has_host_file": true}, "laptop_flo": {"name": "laptop_flo", "reachable": true, "local": false, "address": null, "port": null, "subnets": ["10.99.6.1/32"], "nexthop": "ams01", "via": "laptop_flo", "distance": 2, "pmtu": 1463, "rx_packets": 2357105, "rx_bytes": 2121395274, "tx_packets": 1372789, "tx_bytes": 1235510745, "rx_rate": null, "tx_rate": null, "tcponly": false, "indirect": false, "key_types": ["ed25519"], "has_host_file": true}, "nyc01": {"name": "nyc01", "reachable": true, "local": false, "address": "198.51.100.30", "port": 655, "subnets": ["10.10.3.0/24"], "nexthop": "nyc01", "via": "nyc01", "distance": 1, "pmtu": 1430, "rx_packets": 2782283, "rx_bytes": 2504055453, "tx_packets": 1025690, "tx_bytes": 923121676, "rx_rate": null, "tx_rate": null, "tcponly": false, "indirect": false, "key_types": ["ed25519"], "has_host_file": true}, "office_ber": {"name": "office_ber", "reachable": true, "local": false, "address": "198.51.100.86", "port": 655, "subnets": ["10.20.3.0/24"], "nexthop": "office_ber", "via": "office_ber", "distance": 1, "pmtu": 1472, "rx_packets": 10037283, "rx_bytes": 9033555490, "tx_packets": 5669852, "tx_bytes": 5102867205, "rx_rate": null, "tx_rate": null, "tcponly": false, "indirect": false, "key_types": ["ed25519"], "has_host_file": true}, "office_cork": {"name": "office_cork", "reachable": true, "local": false, "address": "198.51.100.114", "port": 655, "subnets": ["10.20.2.0/24"], "nexthop": "ams01", "via": "office_cork", "distance": 2, "pmtu": 1487, "rx_packets": 2001320, "rx_bytes": 1801188482, "tx_packets": 2581364, "tx_bytes": 2323228204, "rx_rate": null, "tx_rate": null, "tcponly": false, "indirect": false, "key_types": ["ed25519"], "has_host_file": true}, "office_dub": {"name": "office_dub", "reachable": true, "local": false, "address": "198.51.100.201", "port": 655, "subnets": ["10.20.1.0/24"], "nexthop": "ams01", "via": "office_dub", "distance": 2, "pmtu": 1417, "rx_packets": 4523754, "rx_bytes": 4071378921, "tx_packets": 1894144, "tx_bytes": 1704729684, "rx_rate": null, "tx_rate": null, "tcponly": false, "indirect": false, "key_types": ["ed25519"], "has_host_file": true}, "office_sfo": {"name": "office_sfo", "reachable": true, "local": false, "address": "198.51.100.55", "port": 655, "subnets": ["10.20.4.0/24"], "nexthop": "nyc01", "via": "office_sfo", "distance": 2, "pmtu": 1458, "rx_packets": 2955139, "rx_bytes": 2659625969, "tx_packets": 7310764, "tx_bytes": 6579688354, "rx_rate": null, "tx_rate": null, "tcponly": false, "indirect": false, "key_types": ["ed25519"], "has_host_file": true}, "pi_garage": {"name": "pi_garage", "reachable": false, "local": false, "address": null, "port": null, "subnets": ["10.30.2.0/24"], "nexthop": null, "via": null, "distance": null, "pmtu": null, "rx_packets": null, "rx_bytes": null, "tx_packets": null, "tx_bytes": null, "rx_rate": null, "tx_rate": null, "tcponly": false, "indirect": false, "key_types": ["ed25519"], "has_host_file": true}, "sensor_hub": {"name": "sensor_hub", "reachable": true, "local": false, "address": "192.0.2.77", "port": 655, "subnets": ["10.30.3.0/24"], "nexthop": null, "via": null, "distance": null, "pmtu": 1487, "rx_packets": 5567227, "rx_bytes": 5010505050, "tx_packets": 7399047, "tx_bytes": 6659142303, "rx_rate": null, "tx_rate": null, "tcponly": false, "indirect": false, "key_types": ["ed25519"], "has_host_file": true}, "sin01": {"name": "sin01", "reachable": true, "local": false, "address": "192.0.2.40", "port": 655, "subnets": ["10.10.4.0/24"], "nexthop": "sin01", "via": "sin01", "distance": 1, "pmtu": 1428, "rx_packets": 9978382, "rx_bytes": 8980544025, "tx_packets": 2026995, "tx_bytes": 1824296038, "rx_rate": null, "tx_rate": null, "tcponly": false, "indirect": false, "key_types": ["ed25519"], "has_host_file": true}}, "links": [{"a": "ams01", "b": "fra01", "a_to_b": true, "b_to_a": true, "weight": 9, "kind": "active"}, {"a": "ams01", "b": "home_lab", "a_to_b": true, "b_to_a": true, "weight": 33, "kind": "active"}, {"a": "ams01", "b": "laptop_bo", "a_to_b": true, "b_to_a": true, "weight": 117, "kind": "active"}, {"a": "ams01", "b": "laptop_flo", "a_to_b": true, "b_to_a": true, "weight": 25, "kind": "active"}, {"a": "ams01", "b": "nyc01", "a_to_b": true, "b_to_a": true, "weight": 79, "kind": "active"}, {"a": "ams01", "b": "office_cork", "a_to_b": true, "b_to_a": true, "weight": 26, "kind": "active"}, {"a": "ams01", "b": "office_dub", "a_to_b": true, "b_to_a": true, "weight": 21, "kind": "active"}, {"a": "dc_tokyo", "b": "sin01", "a_to_b": true, "b_to_a": true, "weight": 68, "kind": "active"}, {"a": "fra01", "b": "home_lab", "a_to_b": true, "b_to_a": true, "weight": 18, "kind": "active"}, {"a": "fra01", "b": "laptop_ana", "a_to_b": true, "b_to_a": true, "weight": 68, "kind": "active"}, {"a": "fra01", "b": "laptop_ed", "a_to_b": true, "b_to_a": true, "weight": 29, "kind": "active"}, {"a": "fra01", "b": "nyc01", "a_to_b": true, "b_to_a": true, "weight": 88, "kind": "active"}, {"a": "fra01", "b": "office_ber", "a_to_b": true, "b_to_a": true, "weight": 14, "kind": "active"}, {"a": "fra01", "b": "sin01", "a_to_b": true, "b_to_a": true, "weight": 162, "kind": "active"}, {"a": "home_lab", "b": "sensor_hub", "a_to_b": false, "b_to_a": true, "weight": 5, "kind": "active"}, {"a": "laptop_cy", "b": "nyc01", "a_to_b": true, "b_to_a": true, "weight": 23, "kind": "active"}, {"a": "laptop_di", "b": "sin01", "a_to_b": true, "b_to_a": true, "weight": 51, "kind": "active"}, {"a": "nyc01", "b": "office_sfo", "a_to_b": true, "b_to_a": true, "weight": 70, "kind": "active"}, {"a": "nyc01", "b": "sin01", "a_to_b": true, "b_to_a": true, "weight": 231, "kind": "active"}, {"a": "office_cork", "b": "office_dub", "a_to_b": true, "b_to_a": true, "weight": 8, "kind": "active"}], "live": null, "traffic": {"requested": "auto", "mode": "total", "scale": "sqrt", "available": true, "has_rates": false, "local": "fra01"}}</script>
+<script>
+(function(){
+'use strict';
+const DATA = JSON.parse(document.getElementById('tv-data').textContent);
+const svg = document.querySelector('svg.tv');
+const panel = document.getElementById('panel');
+const pos = {}, nodeEl = {}, adj = {}, links = [];
+svg.querySelectorAll('g.tv-node[data-name]').forEach(g => {
+  const n = g.dataset.name; nodeEl[n] = g; pos[n] = {x:+g.dataset.x, y:+g.dataset.y}; adj[n] = [];
+});
+svg.querySelectorAll('g.tv-link').forEach(g => {
+  const l = {g, a:g.dataset.a, b:g.dataset.b, w:g.dataset.w === '' ? null : +g.dataset.w,
+             usable:g.dataset.usable === '1', lines:g.querySelectorAll('line'), labels:g.querySelectorAll('text')};
+  links.push(l); adj[l.a].push({to:l.b, l}); adj[l.b].push({to:l.a, l});
+});
+const vb0 = svg.viewBox.baseVal;
+const orig = {x:vb0.x, y:vb0.y, w:vb0.width, h:vb0.height};
+let vb = Object.assign({}, orig);
+function setVB(){ svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); }
+
+function place(n){ nodeEl[n].setAttribute('transform', `translate(${pos[n].x},${pos[n].y})`); }
+function updateLinks(n){
+  for (const l of links) if (l.a === n || l.b === n) {
+    const A = pos[l.a], B = pos[l.b];
+    l.lines.forEach(e => { e.setAttribute('x1',A.x); e.setAttribute('y1',A.y); e.setAttribute('x2',B.x); e.setAttribute('y2',B.y); });
+    l.labels.forEach(t => { t.setAttribute('x',(A.x+B.x)/2); t.setAttribute('y',(A.y+B.y)/2-4); });
+  }
+}
+
+// ---------- selection / highlight ----------
+let selected = null, touched = false, panelNode = null, panelHome = true;
+function clearHL(){
+  svg.classList.remove('has-hl');
+  svg.querySelectorAll('.hl,.sel,.path').forEach(e => e.classList.remove('hl','sel','path'));
+}
+function el(tag, props, ...kids){
+  const e = document.createElement(tag);
+  if (props) for (const k in props) { if (k === 'class') e.className = props[k]; else e[k] = props[k]; }
+  for (const k of kids) e.append(k);
+  return e;
+}
+function fmtBytes(b){
+  if (b == null) return '–';
+  const u = ['B','KiB','MiB','GiB','TiB']; let i = 0;
+  while (b >= 1024 && i < u.length-1){ b /= 1024; i++; }
+  return (i ? b.toFixed(1) : b) + ' ' + u[i];
+}
+const panelLegend = panel.querySelector('.legend').cloneNode(true);
+
+function showHome(){
+  panelNode = null; panelHome = true;
+  panel.replaceChildren(el('h2', {textContent: DATA.name}),
+    el('p', {class:'hint', textContent:'Drag nodes to rearrange · scroll to zoom · drag the background to pan · click a node for details · Shift+click a second node for the shortest path.'}),
+    ...(trOn() ? [talkers()] : []),
+    panelLegend);
+}
+function showNode(n){
+  panelNode = n; panelHome = false;
+  const d = DATA.nodes[n];
+  const state = d.reachable === null ? 'unknown' : (d.reachable ? 'up' : 'down');
+  const label = {up:'reachable', down:'unreachable', unknown:'unknown'}[state];
+  const dl = el('dl');
+  const row = (k, v) => { if (v == null || v === '' || (Array.isArray(v) && !v.length)) return; dl.append(el('dt',{textContent:k}), el('dd',{}, v)); };
+  row('Address', d.address ? d.address + (d.port ? ':' + d.port : '') : null);
+  row('Subnets', (d.subnets||[]).join(', '));
+  row('Next hop', d.local ? null : d.nexthop);
+  row('Via', d.local ? null : (d.via && d.via !== n ? d.via : null));
+  row('Distance', d.distance != null ? d.distance + ' hop' + (d.distance === 1 ? '' : 's') : null);
+  row('Path MTU', d.pmtu);
+  row('Received', d.rx_bytes != null && !d.local ? fmtBytes(d.rx_bytes) : null);
+  row('Sent', d.tx_bytes != null && !d.local ? fmtBytes(d.tx_bytes) : null);
+  row('Rate in', d.rx_rate != null && !d.local ? fmtRate(d.rx_rate) : null);
+  row('Rate out', d.tx_rate != null && !d.local ? fmtRate(d.tx_rate) : null);
+  if (d.local && trOn()) { const v = metricVals(trMode())[n]; row('Σ received', fmtV(v[0], trMode())); row('Σ sent', fmtV(v[1], trMode())); }
+  row('Keys', (d.key_types||[]).join(', '));
+  row('Flags', [d.tcponly ? 'TCPOnly' : '', d.indirect ? 'Indirect' : ''].filter(Boolean).join(', '));
+  const spark = el('div', {class:'spark'});
+  const nbs = el('div');
+  adj[n].map(x => x.to).sort().forEach(m => nbs.append(el('span', {class:'nb', textContent:m, onclick:() => selectNode(m)})));
+  row('Neighbours', adj[n].length ? nbs : null);
+  panel.replaceChildren(
+    el('h2', {textContent:n + (d.local ? '  (local)' : '')}),
+    el('span', {class:'pill ' + state, textContent:label}),
+    dl, spark, panelLegend);
+  if (LIVE && LIVE.traffic && d.reachable !== false) drawSpark(n, spark);
+}
+function selectNode(n){
+  clearHL(); selected = n;
+  svg.classList.add('has-hl'); nodeEl[n].classList.add('hl','sel');
+  for (const {to,l} of adj[n]) { nodeEl[to].classList.add('hl'); l.g.classList.add('hl'); }
+  showNode(n);
+}
+function clearSelection(){ clearHL(); selected = null; showHome(); }
+
+function shortestPath(src, dst){
+  const dist = {}, prev = {}, done = new Set();
+  for (const n in pos) dist[n] = Infinity;
+  dist[src] = 0;
+  for (;;){
+    let u = null, best = Infinity;
+    for (const n in dist) if (!done.has(n) && dist[n] < best){ best = dist[n]; u = n; }
+    if (u === null || u === dst) break;
+    done.add(u);
+    for (const {to,l} of adj[u]) {
+      if (!l.usable) continue;
+      const alt = dist[u] + (l.w || 1);
+      if (alt < dist[to]) { dist[to] = alt; prev[to] = {u, l}; }
+    }
+  }
+  if (!isFinite(dist[dst])) return null;
+  const nodes = [dst], ls = []; let c = dst;
+  while (c !== src){ ls.push(prev[c].l); c = prev[c].u; nodes.push(c); }
+  return {nodes: nodes.reverse(), links: ls, cost: dist[dst]};
+}
+function showPath(a, b){
+  panelNode = null; panelHome = false;
+  const p = shortestPath(a, b);
+  clearHL(); svg.classList.add('has-hl');
+  nodeEl[a].classList.add('sel'); nodeEl[b].classList.add('sel');
+  if (p){
+    p.nodes.forEach(n => nodeEl[n].classList.add('hl'));
+    p.links.forEach(l => l.g.classList.add('hl','path'));
+  } else { nodeEl[a].classList.add('hl'); nodeEl[b].classList.add('hl'); }
+  const body = p
+    ? [el('p', {textContent: p.nodes.join(' → ')}),
+       el('p', {class:'hint', textContent: (p.nodes.length-1) + ' hop' + (p.nodes.length === 2 ? '' : 's') + ' · total weight ' + p.cost})]
+    : [el('p', {textContent:'No path over bidirectional links.'})];
+  panel.replaceChildren(el('h2', {textContent:'Shortest path'}), ...body, panelLegend);
+}
+
+// ---------- pointer interaction ----------
+function svgPoint(e){ const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
+let drag = null;
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('g.tv-node[data-name]');
+  if (g){ const p = svgPoint(e), n = g.dataset.name;
+    drag = {type:'node', n, dx:pos[n].x-p.x, dy:pos[n].y-p.y, sx:e.clientX, sy:e.clientY, moved:false, shift:e.shiftKey};
+    g.style.cursor = 'grabbing';
+  } else drag = {type:'pan', sx:e.clientX, sy:e.clientY, lx:e.clientX, ly:e.clientY, moved:false};
+  svg.setPointerCapture(e.pointerId);
+});
+svg.addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (Math.hypot(e.clientX-drag.sx, e.clientY-drag.sy) > 3) drag.moved = true;
+  if (drag.type === 'node' && drag.moved){
+    const p = svgPoint(e); pos[drag.n] = {x:p.x+drag.dx, y:p.y+drag.dy}; place(drag.n); updateLinks(drag.n); touched = true;
+  } else if (drag.type === 'pan' && drag.moved){
+    const m = svg.getScreenCTM(); vb.x -= (e.clientX-drag.lx)/m.a; vb.y -= (e.clientY-drag.ly)/m.d;
+    drag.lx = e.clientX; drag.ly = e.clientY; setVB();
+  }
+});
+svg.addEventListener('pointerup', () => {
+  if (!drag) return; const d = drag; drag = null;
+  if (d.type === 'node') nodeEl[d.n].style.cursor = '';
+  if (d.moved) return;
+  if (d.type === 'node'){
+    if (d.shift && selected && selected !== d.n) showPath(selected, d.n); else selectNode(d.n);
+  } else clearSelection();
+});
+svg.addEventListener('wheel', e => {
+  e.preventDefault();
+  const p = svgPoint(e), f = Math.exp(e.deltaY * 0.0015);
+  const nw = vb.w * f; if (nw > orig.w * 6 || nw < orig.w / 25) return;
+  vb.w = nw; vb.h *= f; vb.x = p.x - (p.x - vb.x) * f; vb.y = p.y - (p.y - vb.y) * f; setVB();
+}, {passive:false});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') clearSelection(); });
+
+// ---------- toolbar ----------
+const $ = id => document.getElementById(id);
+$('t-labels').onchange = e => svg.classList.toggle('hide-labels', !e.target.checked);
+$('t-sub').onchange = e => svg.classList.toggle('hide-sub', !e.target.checked);
+$('t-w').onchange = e => svg.classList.toggle('show-w', e.target.checked);
+$('b-theme').onclick = () => {
+  const light = !svg.classList.contains('light');
+  svg.classList.toggle('light', light);
+  document.documentElement.dataset.theme = light ? 'light' : 'dark';
+};
+$('b-reset').onclick = () => { vb = Object.assign({}, orig); setVB(); };
+$('q').addEventListener('input', e => {
+  const s = e.target.value.trim().toLowerCase();
+  svg.querySelectorAll('.dim').forEach(x => x.classList.remove('dim'));
+  if (!s) return;
+  const hit = new Set();
+  for (const [n,d] of Object.entries(DATA.nodes)){
+    if ([n, d.address || '', ...(d.subnets || [])].join(' ').toLowerCase().includes(s)) hit.add(n);
+  }
+  for (const n in nodeEl) if (!hit.has(n)) nodeEl[n].classList.add('dim');
+  for (const l of links) if (!(hit.has(l.a) && hit.has(l.b))) l.g.classList.add('dim');
+});
+
+const LIVE = DATA.live;
+
+// ---------- traffic view ----------
+const TR = DATA.traffic || {requested:'off', mode:null, scale:'sqrt', available:false, has_rates:false, local:null};
+const SVGNS = 'http://www.w3.org/2000/svg', BAR = 64;
+const trBox = $('t-tr'), trSel = $('s-tr');
+function trOn(){ return trBox.checked; }
+function trMode(){ return trSel.value; }
+function fmtRate(bps){
+  if (bps == null) return '–';
+  const u = ['bit/s','kbit/s','Mbit/s','Gbit/s','Tbit/s']; let v = bps * 8, i = 0;
+  while (v >= 1000 && i < u.length-1){ v /= 1000; i++; }
+  return (i ? v.toFixed(1) : Math.round(v)) + ' ' + u[i];
+}
+function fmtV(v, mode){ return mode === 'rate' ? fmtRate(v) : fmtBytes(v); }
+function scaleV(v, max){
+  if (max <= 0 || v <= 0) return 0;
+  const f = Math.min(v / max, 1);
+  if (TR.scale === 'linear') return f;
+  if (TR.scale === 'log') return Math.min(1, Math.log10(1 + v) / Math.log10(1 + max));
+  return Math.sqrt(f);
+}
+// (received, sent) per node; a local node without counters gets the sum of the others
+function metricVals(mode){
+  const out = {}; let sr = 0, st = 0;
+  for (const [n, d] of Object.entries(DATA.nodes)) {
+    const rx = (mode === 'rate' ? d.rx_rate : d.rx_bytes) || 0, tx = (mode === 'rate' ? d.tx_rate : d.tx_bytes) || 0;
+    out[n] = [rx, tx]; if (!d.local) { sr += rx; st += tx; }
+  }
+  for (const [n, d] of Object.entries(DATA.nodes)) if (d.local && out[n][0] + out[n][1] === 0) out[n] = [sr, st];
+  return out;
+}
+function svgEl(tag, attrs, text){
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
+}
+function haloText(cls, y, text){ const g = document.createDocumentFragment(); g.append(svgEl('text', {class:cls + ' halo', y}, text), svgEl('text', {class:cls, y}, text)); return g; }
+function renderTraffic(){
+  svg.querySelectorAll('.tv-traffic').forEach(e => e.remove());
+  const on = trOn();
+  svg.classList.toggle('show-traffic', on); document.body.classList.toggle('tr-on', on);
+  if (!on) return;
+  const mode = trMode(), vals = metricVals(mode);
+  let max = 0;
+  for (const n in vals) if (!DATA.nodes[n].local) max = Math.max(max, vals[n][0], vals[n][1]);
+  for (const n in nodeEl) {
+    if (DATA.nodes[n].reachable === false) continue;
+    const [rx, tx] = vals[n], r = +nodeEl[n].querySelector('circle.body').getAttribute('r');
+    const g = svgEl('g', {class:'tv-traffic'});
+    g.append(svgEl('title', {}, n + ': ↓ ' + fmtV(rx, mode) + '  ↑ ' + fmtV(tx, mode)));
+    [['tr-in', rx], ['tr-out', tx]].forEach(([cls, v], i) => {
+      const y = r + 38 + i * 8, w = v > 0 ? Math.max(1.5, BAR * scaleV(v, max)) : 0;
+      g.append(svgEl('rect', {class:'tr-track', x:-BAR/2, y, width:BAR, height:4, rx:2}));
+      if (w > 0) g.append(svgEl('rect', {class:cls, x:-BAR/2, y, width:w, height:4, rx:2}));
+    });
+    g.append(haloText('tv-tt', r + 63, '↓ ' + fmtV(rx, mode) + '  ↑ ' + fmtV(tx, mode)));
+    nodeEl[n].appendChild(g);
+  }
+}
+function talkers(){
+  const mode = trMode(), vals = metricVals(mode);
+  const rows = Object.keys(vals).filter(n => !DATA.nodes[n].local && DATA.nodes[n].reachable !== false)
+    .sort((a, b) => (vals[b][0] + vals[b][1]) - (vals[a][0] + vals[a][1])).slice(0, 12);
+  let max = 0; rows.forEach(n => { max = Math.max(max, vals[n][0], vals[n][1]); });
+  const box = el('div', {class:'talk'}, el('h3', {textContent:'Top talkers · ' + (mode === 'rate' ? 'current rate' : 'total since tincd start')}));
+  rows.forEach(n => {
+    const [rx, tx] = vals[n], bar = (cls, v) => { const b = el('div', {class:'bar ' + cls}); b.style.width = (scaleV(v, max) * 100).toFixed(1) + '%'; return b; };
+    const row = el('div', {class:'talk-row', onclick:() => selectNode(n)},
+      el('div', {class:'nm', textContent:n}), el('div', {class:'bars'}, bar('in', rx), bar('out', tx)),
+      el('div', {class:'val', textContent:'↓ ' + fmtV(rx, mode) + '   ↑ ' + fmtV(tx, mode)}));
+    box.append(row);
+  });
+  const who = TR.local ? ' as seen by ' + TR.local : '';
+  box.append(el('p', {class:'hint', textContent:'Traffic exchanged with each node' + who + '. Traffic between two other nodes is not visible from here.'}));
+  return box;
+}
+async function drawSpark(n, host){
+  try {
+    const r = await fetch(LIVE.traffic + '?node=' + encodeURIComponent(n), {cache:'no-store'});
+    if (!r.ok) return;
+    const pts = (await r.json()).history || [];
+    if (pts.length < 2 || panelNode !== n) return;
+    const W = 280, H = 64, t0 = pts[0][0], t1 = pts[pts.length-1][0] || t0 + 1;
+    let max = 0; pts.forEach(p => { max = Math.max(max, p[1], p[2]); });
+    if (max <= 0) max = 1;
+    const line = (i, cls) => svgEl('polyline', {class:cls, fill:'none', 'stroke-width':1.8, stroke:'var(--' + cls + ')',
+      points: pts.map(p => ((p[0]-t0)/(t1-t0||1)*W).toFixed(1) + ',' + (H - 4 - p[i]/max*(H-8)).toFixed(1)).join(' ')});
+    const s = svgEl('svg', {viewBox:'0 0 ' + W + ' ' + H, preserveAspectRatio:'none'});
+    s.append(svgEl('rect', {width:W, height:H, rx:4, fill:'var(--bg)', stroke:'var(--line)'}), line(1, 'in'), line(2, 'out'));
+    host.replaceChildren(el('div', {class:'cap', textContent:'Rate over the last ' + Math.round(t1 - t0) + ' s · peak ' + fmtRate(max) + ' · ↓ in / ↑ out'}), s);
+  } catch (e) {}
+}
+function trChanged(){ renderTraffic(); if (panelHome) showHome(); else if (panelNode) showNode(panelNode); }
+let trTouched = false;
+trBox.onchange = () => { trTouched = true; trChanged(); }; trSel.onchange = trChanged;
+(function initTraffic(){
+  const show = TR.available || !!LIVE;
+  $('l-tr').hidden = !show; trSel.hidden = !show || !(TR.has_rates || LIVE);
+  trSel.value = TR.mode === 'rate' ? 'rate' : 'total';
+  trBox.checked = !!TR.mode && TR.requested !== 'off';
+  renderTraffic(); if (trBox.checked) showHome();
+})();
+
+// ---------- live updates (only when served by `tincviz serve`) ----------
+if (LIVE) {
+  const st = $('live-status'), banner = $('banner');
+  st.hidden = false; st.textContent = '● live';
+  const nodesOf = d => Array.isArray(d.nodes) ? Object.fromEntries(d.nodes.map(n => [n.name, n])) : d.nodes;
+  const sig = (nodes, ls) => JSON.stringify([
+    Object.keys(nodes).sort().map(n => { const x = nodes[n]; return [n, x.reachable, x.local, x.address, x.port, (x.subnets||[]).join(',')]; }),
+    ls.map(l => [l.a, l.b, l.a_to_b, l.b_to_a, l.weight, l.kind]).sort()]);
+  const base = sig(DATA.nodes, DATA.links);
+  async function poll(){
+    try {
+      const r = await fetch(LIVE.api, {cache:'no-store'});
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json(), nodes = nodesOf(j);
+      if (sig(nodes, j.links) !== base) {
+        if (!touched && !selected) { location.reload(); return; }
+        banner.hidden = false;
+        banner.replaceChildren('The network has changed. ', el('button', {textContent:'Reload', onclick:() => location.reload()}));
+      } else {
+        for (const n in nodes) if (DATA.nodes[n]) Object.assign(DATA.nodes[n], nodes[n]);
+        const ratesNow = Object.values(DATA.nodes).some(d => d.rx_rate != null || d.tx_rate != null);
+        if (ratesNow && !TR.has_rates) { TR.has_rates = true; trSel.hidden = false; if (TR.requested !== 'total' && TR.requested !== 'off') trSel.value = 'rate'; }
+        if (TR.requested !== 'off' && !trBox.checked && !trTouched && Object.values(DATA.nodes).some(d => (d.rx_bytes||0) + (d.tx_bytes||0) > 0)) { trBox.checked = true; }
+        renderTraffic();
+        if (panelHome) showHome(); else if (panelNode) showNode(panelNode);
+      }
+      const when = new Date(j.generated * 1000).toLocaleTimeString();
+      st.className = 'stats live' + (j.stale ? ' warn' : '');
+      st.textContent = j.stale ? '⚠ stale data (' + j.error + ') · last good ' + when : '● live · updated ' + when;
+    } catch (e) {
+      st.className = 'stats live warn'; st.textContent = '⚠ server unreachable';
+    }
+  }
+  setInterval(poll, Math.max(1, LIVE.refresh) * 1000);
+}
+
+function serialise(){
+  const c = svg.cloneNode(true);
+  c.setAttribute('viewBox', `${orig.x} ${orig.y} ${orig.w} ${orig.h}`);
+  c.setAttribute('width', orig.w); c.setAttribute('height', orig.h);
+  c.querySelectorAll('.dim').forEach(x => x.classList.remove('dim'));
+  return new XMLSerializer().serializeToString(c);
+}
+function download(name, blob){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const base = (DATA.name || 'tinc').replace(/\W+/g, '-');
+$('b-svg').onclick = () => download(base + '.svg', new Blob([serialise()], {type:'image/svg+xml'}));
+$('b-png').onclick = () => {
+  const url = URL.createObjectURL(new Blob([serialise()], {type:'image/svg+xml;charset=utf-8'}));
+  const img = new Image();
+  img.onload = () => {
+    const cv = document.createElement('canvas'); cv.width = orig.w * 2; cv.height = orig.h * 2;
+    const ctx = cv.getContext('2d'); ctx.fillStyle = getComputedStyle(svg).backgroundColor; ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    cv.toBlob(b => download(base + '.png', b)); URL.revokeObjectURL(url);
+  };
+  img.src = url;
+};
+})();
+</script>
+</body>
+</html>

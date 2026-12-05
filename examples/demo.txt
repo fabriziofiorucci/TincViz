@@ -1,0 +1,47 @@
+Network: acme-mesh  (source: demo, mode: router)
+Nodes:   18  (17 up, 1 down, 0 unknown)
+Links:   20  (1 one-directional)
+
+NODE         STATE  ADDRESS             LINKS  SUBNETS
+ams01        up     203.0.113.20:655    7      10.10.2.0/24
+dc_tokyo     up     198.51.100.86:655   1      10.20.5.0/24
+fra01 *      up     203.0.113.10:655    7      10.10.1.0/24
+home_lab     up     198.51.100.180:655  3      10.30.1.0/24
+laptop_ana   up     -                   1      10.99.1.1/32
+laptop_bo    up     -                   1      10.99.2.1/32
+laptop_cy    up     -                   1      10.99.3.1/32
+laptop_di    up     -                   1      10.99.4.1/32
+laptop_ed    up     -                   1      10.99.5.1/32
+laptop_flo   up     -                   1      10.99.6.1/32
+nyc01        up     198.51.100.30:655   5      10.10.3.0/24
+office_ber   up     198.51.100.182:655  1      10.20.3.0/24
+office_cork  up     198.51.100.189:655  2      10.20.2.0/24
+office_dub   up     198.51.100.55:655   2      10.20.1.0/24
+office_sfo   up     198.51.100.178:655  1      10.20.4.0/24
+pi_garage    down   -                   0      10.30.2.0/24
+sensor_hub   up     192.0.2.77:655      1      10.30.3.0/24
+sin01        up     192.0.2.40:655      4      10.10.4.0/24
+
+* = local node
+
+LINKS
+  ams01 <-> fra01  weight 9
+  ams01 <-> home_lab  weight 33
+  ams01 <-> laptop_bo  weight 104
+  ams01 <-> laptop_flo  weight 122
+  ams01 <-> nyc01  weight 79
+  ams01 <-> office_cork  weight 26
+  ams01 <-> office_dub  weight 21
+  dc_tokyo <-> sin01  weight 68
+  fra01 <-> home_lab  weight 18
+  fra01 <-> laptop_ana  weight 133
+  fra01 <-> laptop_ed  weight 20
+  fra01 <-> nyc01  weight 88
+  fra01 <-> office_ber  weight 14
+  fra01 <-> sin01  weight 162
+  home_lab <-- sensor_hub  weight 5  (one direction only)
+  laptop_cy <-> nyc01  weight 82
+  laptop_di <-> sin01  weight 68
+  nyc01 <-> office_sfo  weight 70
+  nyc01 <-> sin01  weight 231
+  office_cork <-> office_dub  weight 8

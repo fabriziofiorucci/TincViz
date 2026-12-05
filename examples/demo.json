@@ -1,0 +1,601 @@
+{
+  "name": "acme-mesh",
+  "mode": "router",
+  "source": "demo",
+  "nodes": [
+    {
+      "name": "ams01",
+      "reachable": true,
+      "local": false,
+      "address": "203.0.113.20",
+      "port": 655,
+      "subnets": [
+        "10.10.2.0/24"
+      ],
+      "nexthop": "ams01",
+      "via": "ams01",
+      "distance": 1,
+      "pmtu": 1464,
+      "rx_packets": 5222503,
+      "rx_bytes": 4700252753,
+      "tx_packets": 2782283,
+      "tx_bytes": 2504055453,
+      "tcponly": false,
+      "indirect": false,
+      "key_types": [
+        "ed25519"
+      ],
+      "has_host_file": true
+    },
+    {
+      "name": "dc_tokyo",
+      "reachable": true,
+      "local": false,
+      "address": "198.51.100.86",
+      "port": 655,
+      "subnets": [
+        "10.20.5.0/24"
+      ],
+      "nexthop": "sin01",
+      "via": "dc_tokyo",
+      "distance": 2,
+      "pmtu": 1412,
+      "rx_packets": 10037283,
+      "rx_bytes": 9033555490,
+      "tx_packets": 5669852,
+      "tx_bytes": 5102867205,
+      "tcponly": false,
+      "indirect": false,
+      "key_types": [
+        "ed25519"
+      ],
+      "has_host_file": true
+    },
+    {
+      "name": "fra01",
+      "reachable": true,
+      "local": true,
+      "address": "203.0.113.10",
+      "port": 655,
+      "subnets": [
+        "10.10.1.0/24"
+      ],
+      "nexthop": "fra01",
+      "via": "fra01",
+      "distance": 0,
+      "pmtu": 1409,
+      "rx_packets": 5493177,
+      "rx_bytes": 4943859575,
+      "tx_packets": 3107491,
+      "tx_bytes": 2796742288,
+      "tcponly": false,
+      "indirect": false,
+      "key_types": [
+        "ed25519"
+      ],
+      "has_host_file": true
+    },
+    {
+      "name": "home_lab",
+      "reachable": true,
+      "local": false,
+      "address": "198.51.100.180",
+      "port": 655,
+      "subnets": [
+        "10.30.1.0/24"
+      ],
+      "nexthop": "home_lab",
+      "via": "home_lab",
+      "distance": 1,
+      "pmtu": 1479,
+      "rx_packets": 3399436,
+      "rx_bytes": 3059492450,
+      "tx_packets": 2694381,
+      "tx_bytes": 2424943363,
+      "tcponly": false,
+      "indirect": false,
+      "key_types": [
+        "ed25519"
+      ],
+      "has_host_file": true
+    },
+    {
+      "name": "laptop_ana",
+      "reachable": true,
+      "local": false,
+      "address": null,
+      "port": null,
+      "subnets": [
+        "10.99.1.1/32"
+      ],
+      "nexthop": "laptop_ana",
+      "via": "laptop_ana",
+      "distance": 1,
+      "pmtu": 1474,
+      "rx_packets": 5756170,
+      "rx_bytes": 5180553247,
+      "tx_packets": 6272465,
+      "tx_bytes": 5645219119,
+      "tcponly": false,
+      "indirect": false,
+      "key_types": [
+        "ed25519"
+      ],
+      "has_host_file": true
+    },
+    {
+      "name": "laptop_bo",
+      "reachable": true,
+      "local": false,
+      "address": null,
+      "port": null,
+      "subnets": [
+        "10.99.2.1/32"
+      ],
+      "nexthop": "ams01",
+      "via": "laptop_bo",
+      "distance": 2,
+      "pmtu": 1423,
+      "rx_packets": 6935977,
+      "rx_bytes": 6242379376,
+      "tx_packets": 1431654,
+      "tx_bytes": 1288489453,
+      "tcponly": false,
+      "indirect": false,
+      "key_types": [
+        "ed25519"
+      ],
+      "has_host_file": true
+    },
+    {
+      "name": "laptop_cy",
+      "reachable": true,
+      "local": false,
+      "address": null,
+      "port": null,
+      "subnets": [
+        "10.99.3.1/32"
+      ],
+      "nexthop": "nyc01",
+      "via": "laptop_cy",
+      "distance": 2,
+      "pmtu": 1438,
+      "rx_packets": 3722603,
+      "rx_bytes": 3350342752,
+      "tx_packets": 9936110,
+      "tx_bytes": 8942499199,
+      "tcponly": false,
+      "indirect": false,
+      "key_types": [
+        "ed25519"
+      ],
+      "has_host_file": true
+    },
+    {
+      "name": "laptop_di",
+      "reachable": true,
+      "local": false,
+      "address": null,
+      "port": null,
+      "subnets": [
+        "10.99.4.1/32"
+      ],
+      "nexthop": "sin01",
+      "via": "laptop_di",
+      "distance": 2,
+      "pmtu": 1465,
+      "rx_packets": 6915217,
+      "rx_bytes": 6223695482,
+      "tx_packets": 350439,
+      "tx_bytes": 315395342,
+      "tcponly": false,
+      "indirect": false,
+      "key_types": [
+        "ed25519"
+      ],
+      "has_host_file": true
+    },
+    {
+      "name": "laptop_ed",
+      "reachable": true,
+      "local": false,
+      "address": null,
+      "port": null,
+      "subnets": [
+        "10.99.5.1/32"
+      ],
+      "nexthop": "laptop_ed",
+      "via": "laptop_ed",
+      "distance": 1,
+      "pmtu": 1453,
+      "rx_packets": 1633465,
+      "rx_bytes": 1470118510,
+      "tx_packets": 9227035,
+      "tx_bytes": 8304332322,
+      "tcponly": false,
+      "indirect": false,
+      "key_types": [
+        "ed25519"
+      ],
+      "has_host_file": true
+    },
+    {
+      "name": "laptop_flo",
+      "reachable": true,
+      "local": false,
+      "address": null,
+      "port": null,
+      "subnets": [
+        "10.99.6.1/32"
+      ],
+      "nexthop": "ams01",
+      "via": "laptop_flo",
+      "distance": 2,
+      "pmtu": 1408,
+      "rx_packets": 8678631,
+      "rx_bytes": 7810768138,
+      "tx_packets": 8576213,
+      "tx_bytes": 7718592285,
+      "tcponly": false,
+      "indirect": false,
+      "key_types": [
+        "ed25519"
+      ],
+      "has_host_file": true
+    },
+    {
+      "name": "nyc01",
+      "reachable": true,
+      "local": false,
+      "address": "198.51.100.30",
+      "port": 655,
+      "subnets": [
+        "10.10.3.0/24"
+      ],
+      "nexthop": "nyc01",
+      "via": "nyc01",
+      "distance": 1,
+      "pmtu": 1453,
+      "rx_packets": 1025690,
+      "rx_bytes": 923121676,
+      "tx_packets": 5183453,
+      "tx_bytes": 4665107866,
+      "tcponly": false,
+      "indirect": false,
+      "key_types": [
+        "ed25519"
+      ],
+      "has_host_file": true
+    },
+    {
+      "name": "office_ber",
+      "reachable": true,
+      "local": false,
+      "address": "198.51.100.182",
+      "port": 655,
+      "subnets": [
+        "10.20.3.0/24"
+      ],
+      "nexthop": "office_ber",
+      "via": "office_ber",
+      "distance": 1,
+      "pmtu": 1418,
+      "rx_packets": 4097882,
+      "rx_bytes": 3688093963,
+      "tx_packets": 6155366,
+      "tx_bytes": 5539829718,
+      "tcponly": false,
+      "indirect": false,
+      "key_types": [
+        "ed25519"
+      ],
+      "has_host_file": true
+    },
+    {
+      "name": "office_cork",
+      "reachable": true,
+      "local": false,
+      "address": "198.51.100.189",
+      "port": 655,
+      "subnets": [
+        "10.20.2.0/24"
+      ],
+      "nexthop": "ams01",
+      "via": "office_cork",
+      "distance": 2,
+      "pmtu": 1405,
+      "rx_packets": 1894144,
+      "rx_bytes": 1704729684,
+      "tx_packets": 4659981,
+      "tx_bytes": 4193983756,
+      "tcponly": false,
+      "indirect": false,
+      "key_types": [
+        "ed25519"
+      ],
+      "has_host_file": true
+    },
+    {
+      "name": "office_dub",
+      "reachable": true,
+      "local": false,
+      "address": "198.51.100.55",
+      "port": 655,
+      "subnets": [
+        "10.20.1.0/24"
+      ],
+      "nexthop": "ams01",
+      "via": "office_dub",
+      "distance": 2,
+      "pmtu": 1473,
+      "rx_packets": 10610820,
+      "rx_bytes": 9549738649,
+      "tx_packets": 4523754,
+      "tx_bytes": 4071378921,
+      "tcponly": false,
+      "indirect": false,
+      "key_types": [
+        "ed25519"
+      ],
+      "has_host_file": true
+    },
+    {
+      "name": "office_sfo",
+      "reachable": true,
+      "local": false,
+      "address": "198.51.100.178",
+      "port": 655,
+      "subnets": [
+        "10.20.4.0/24"
+      ],
+      "nexthop": "nyc01",
+      "via": "office_sfo",
+      "distance": 2,
+      "pmtu": 1487,
+      "rx_packets": 10107609,
+      "rx_bytes": 9096848384,
+      "tx_packets": 11017615,
+      "tx_bytes": 9915853944,
+      "tcponly": false,
+      "indirect": false,
+      "key_types": [
+        "ed25519"
+      ],
+      "has_host_file": true
+    },
+    {
+      "name": "pi_garage",
+      "reachable": false,
+      "local": false,
+      "address": null,
+      "port": null,
+      "subnets": [
+        "10.30.2.0/24"
+      ],
+      "nexthop": null,
+      "via": null,
+      "distance": null,
+      "pmtu": null,
+      "rx_packets": null,
+      "rx_bytes": null,
+      "tx_packets": null,
+      "tx_bytes": null,
+      "tcponly": false,
+      "indirect": false,
+      "key_types": [
+        "ed25519"
+      ],
+      "has_host_file": true
+    },
+    {
+      "name": "sensor_hub",
+      "reachable": true,
+      "local": false,
+      "address": "192.0.2.77",
+      "port": 655,
+      "subnets": [
+        "10.30.3.0/24"
+      ],
+      "nexthop": null,
+      "via": null,
+      "distance": null,
+      "pmtu": 1493,
+      "rx_packets": 6061497,
+      "rx_bytes": 5455347649,
+      "tx_packets": 311303,
+      "tx_bytes": 280172786,
+      "tcponly": false,
+      "indirect": false,
+      "key_types": [
+        "ed25519"
+      ],
+      "has_host_file": true
+    },
+    {
+      "name": "sin01",
+      "reachable": true,
+      "local": false,
+      "address": "192.0.2.40",
+      "port": 655,
+      "subnets": [
+        "10.10.4.0/24"
+      ],
+      "nexthop": "sin01",
+      "via": "sin01",
+      "distance": 1,
+      "pmtu": 1454,
+      "rx_packets": 334474,
+      "rx_bytes": 301026767,
+      "tx_packets": 9978382,
+      "tx_bytes": 8980544025,
+      "tcponly": false,
+      "indirect": false,
+      "key_types": [
+        "ed25519"
+      ],
+      "has_host_file": true
+    }
+  ],
+  "links": [
+    {
+      "a": "ams01",
+      "b": "fra01",
+      "a_to_b": true,
+      "b_to_a": true,
+      "weight": 9,
+      "kind": "active"
+    },
+    {
+      "a": "ams01",
+      "b": "home_lab",
+      "a_to_b": true,
+      "b_to_a": true,
+      "weight": 33,
+      "kind": "active"
+    },
+    {
+      "a": "ams01",
+      "b": "laptop_bo",
+      "a_to_b": true,
+      "b_to_a": true,
+      "weight": 104,
+      "kind": "active"
+    },
+    {
+      "a": "ams01",
+      "b": "laptop_flo",
+      "a_to_b": true,
+      "b_to_a": true,
+      "weight": 122,
+      "kind": "active"
+    },
+    {
+      "a": "ams01",
+      "b": "nyc01",
+      "a_to_b": true,
+      "b_to_a": true,
+      "weight": 79,
+      "kind": "active"
+    },
+    {
+      "a": "ams01",
+      "b": "office_cork",
+      "a_to_b": true,
+      "b_to_a": true,
+      "weight": 26,
+      "kind": "active"
+    },
+    {
+      "a": "ams01",
+      "b": "office_dub",
+      "a_to_b": true,
+      "b_to_a": true,
+      "weight": 21,
+      "kind": "active"
+    },
+    {
+      "a": "dc_tokyo",
+      "b": "sin01",
+      "a_to_b": true,
+      "b_to_a": true,
+      "weight": 68,
+      "kind": "active"
+    },
+    {
+      "a": "fra01",
+      "b": "home_lab",
+      "a_to_b": true,
+      "b_to_a": true,
+      "weight": 18,
+      "kind": "active"
+    },
+    {
+      "a": "fra01",
+      "b": "laptop_ana",
+      "a_to_b": true,
+      "b_to_a": true,
+      "weight": 133,
+      "kind": "active"
+    },
+    {
+      "a": "fra01",
+      "b": "laptop_ed",
+      "a_to_b": true,
+      "b_to_a": true,
+      "weight": 20,
+      "kind": "active"
+    },
+    {
+      "a": "fra01",
+      "b": "nyc01",
+      "a_to_b": true,
+      "b_to_a": true,
+      "weight": 88,
+      "kind": "active"
+    },
+    {
+      "a": "fra01",
+      "b": "office_ber",
+      "a_to_b": true,
+      "b_to_a": true,
+      "weight": 14,
+      "kind": "active"
+    },
+    {
+      "a": "fra01",
+      "b": "sin01",
+      "a_to_b": true,
+      "b_to_a": true,
+      "weight": 162,
+      "kind": "active"
+    },
+    {
+      "a": "home_lab",
+      "b": "sensor_hub",
+      "a_to_b": false,
+      "b_to_a": true,
+      "weight": 5,
+      "kind": "active"
+    },
+    {
+      "a": "laptop_cy",
+      "b": "nyc01",
+      "a_to_b": true,
+      "b_to_a": true,
+      "weight": 82,
+      "kind": "active"
+    },
+    {
+      "a": "laptop_di",
+      "b": "sin01",
+      "a_to_b": true,
+      "b_to_a": true,
+      "weight": 68,
+      "kind": "active"
+    },
+    {
+      "a": "nyc01",
+      "b": "office_sfo",
+      "a_to_b": true,
+      "b_to_a": true,
+      "weight": 70,
+      "kind": "active"
+    },
+    {
+      "a": "nyc01",
+      "b": "sin01",
+      "a_to_b": true,
+      "b_to_a": true,
+      "weight": 231,
+      "kind": "active"
+    },
+    {
+      "a": "office_cork",
+      "b": "office_dub",
+      "a_to_b": true,
+      "b_to_a": true,
+      "weight": 8,
+      "kind": "active"
+    }
+  ]
+}

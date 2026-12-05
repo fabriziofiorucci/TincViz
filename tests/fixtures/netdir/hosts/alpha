@@ -1,0 +1,4 @@
+Address = alpha.example.com
+Port = 656
+Subnet = 10.0.1.0/24
+Ed25519PublicKey = AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA

@@ -1,0 +1,14 @@
+# Example: serve the live map of a remote tinc node over SSH.
+# Set TINCVIZ_AUTH in .env (USER:PASS). Mount a read-only key that can run `tinc ... dump` on the node.
+services:
+  tincviz:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      TINCVIZ_AUTH: ${TINCVIZ_AUTH:?set TINCVIZ_AUTH=user:pass}
+    volumes:
+      - ./ssh/id_ed25519:/home/tincviz/.ssh/id_ed25519:ro
+      - ./ssh/known_hosts:/home/tincviz/.ssh/known_hosts:ro
+    command: ["live", "-n", "mynet", "--ssh", "root@hub1.example.com"]
+    restart: unless-stopped

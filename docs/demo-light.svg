@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" class="tv light" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="tinc network acme-mesh" preserveAspectRatio="xMidYMid meet">
+<style>
+.tv{--bg:#0b1220;--fg:#e5e9f0;--muted:#8b97ab;--up:#34d399;--down:#f87171;--unk:#7c8aa5;--local:#38bdf8;--link:#5b6b86;--warn:#fbbf24;--cfg:#a78bfa;--hl:#fde047;--halo:#0b1220;--in:#22d3ee;--out:#f472b6;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+.tv.light{--bg:#f6f8fb;--fg:#111827;--muted:#5b6475;--up:#16a34a;--down:#dc2626;--unk:#64748b;--local:#0284c7;--link:#94a3b8;--warn:#d97706;--cfg:#7c3aed;--halo:#f6f8fb;--in:#0891b2;--out:#db2777}
+.tv.responsive{background:#f6f8fb}
+.tv .tv-bg{fill:#f6f8fb}
+.tv .tv-title{fill:#111827;font-size:22px;font-weight:700}
+.tv .tv-subtitle{fill:#5b6475;font-size:13px}
+.tv .tv-link .vis{stroke:#94a3b8;fill:none;stroke-linecap:round;opacity:.85}
+.tv .tv-link .hit{stroke:#94a3b8;stroke-opacity:0;stroke-width:12;fill:none}
+.tv .tv-link.oneway .vis{stroke:#d97706;stroke-dasharray:8 6}
+.tv .tv-link.configured .vis{stroke:#7c3aed;stroke-dasharray:3 6}
+.tv .tv-link.hl .vis{stroke:#fde047;opacity:1}
+.tv .tv-link.path .vis{stroke:#fde047;stroke-width:5;stroke-dasharray:none;opacity:1}
+.tv .tv-wlabel{display:none;fill:#5b6475;font-size:10px;text-anchor:middle}
+.tv .tv-wlabel.halo{fill:#f6f8fb;stroke:#f6f8fb;stroke-width:3px}
+.tv.show-w .tv-wlabel{display:block}
+.tv .tv-node{cursor:grab}
+.tv .tv-node .body{stroke:#f6f8fb;stroke-width:3}
+.tv .tv-node.up .body{fill:#16a34a}
+.tv .tv-node.down .body{fill:#dc2626}
+.tv .tv-node.unknown .body{fill:#64748b}
+.tv .tv-node .ring{fill:none;stroke:#0284c7;stroke-width:2.5}
+.tv .tv-node:hover .body{filter:brightness(1.15)}
+.tv .tv-node.sel .body{stroke:#fde047}
+.tv .tv-label,.tv .tv-sub{text-anchor:middle;pointer-events:none}
+.tv .tv-label{fill:#111827;font-size:13px;font-weight:600}
+.tv .tv-sub{fill:#5b6475;font-size:10.5px}
+.tv .tv-label.halo,.tv .tv-sub.halo{fill:#f6f8fb;stroke:#f6f8fb;stroke-width:4px;stroke-linejoin:round}
+.tv.hide-labels .tv-label,.tv.hide-labels .tv-sub,.tv.hide-sub .tv-sub,.tv.hide-labels .tv-tt{display:none}
+.tv .tr-track{fill:#94a3b8;opacity:.3}
+.tv .tr-in{fill:#0891b2}.tv .tr-out{fill:#db2777}
+.tv .tv-tt{fill:#5b6475;font-size:10px;text-anchor:middle;pointer-events:none}
+.tv .tv-tt.halo{fill:#f6f8fb;stroke:#f6f8fb;stroke-width:4px;stroke-linejoin:round}
+.tv:not(.show-traffic) .tv-traffic{display:none}
+.tv .lg-in{fill:#0891b2}.tv .lg-out{fill:#db2777}
+.tv.has-hl .tv-node:not(.hl),.tv.has-hl .tv-link:not(.hl){opacity:.18}
+.tv .dim{opacity:.12}
+.tv .tv-legend text{fill:#5b6475;font-size:12px}
+.tv .lg-up{fill:#16a34a}.tv .lg-down{fill:#dc2626}.tv .lg-unknown{fill:#64748b}
+.tv .lg-local{fill:none;stroke:#0284c7;stroke-width:2.5}
+.tv .lgl{stroke:#94a3b8;stroke-width:2.5;stroke-linecap:round}
+.tv .lgl.oneway{stroke:#d97706;stroke-dasharray:6 4}
+.tv .lgl.configured{stroke:#7c3aed;stroke-dasharray:2 5}
+</style>
+<rect class="tv-bg" width="1200" height="800" rx="14"/>
+<text class="tv-title" x="32" y="44">acme-mesh</text>
+<text class="tv-subtitle" x="32" y="66">18 nodes · 20 links · 1 unreachable · 1 one-directional</text>
+<g class="tv-links">
+<g class="tv-link bidir" data-a="ams01" data-b="fra01" data-w="9" data-usable="1"><title>ams01 ⇄ fra01 · weight 9</title><line class="hit" x1="661.1" y1="222.4" x2="482.7" y2="333.5"/><line class="vis" x1="661.1" y1="222.4" x2="482.7" y2="333.5" stroke-width="2.8"/><text class="tv-wlabel halo" x="571.9" y="274.0">9</text><text class="tv-wlabel" x="571.9" y="274.0">9</text></g>
+<g class="tv-link bidir" data-a="ams01" data-b="home_lab" data-w="33" data-usable="1"><title>ams01 ⇄ home_lab · weight 33</title><line class="hit" x1="661.1" y1="222.4" x2="720.2" y2="305.2"/><line class="vis" x1="661.1" y1="222.4" x2="720.2" y2="305.2" stroke-width="1.8"/><text class="tv-wlabel halo" x="690.6" y="259.8">33</text><text class="tv-wlabel" x="690.6" y="259.8">33</text></g>
+<g class="tv-link bidir" data-a="ams01" data-b="laptop_bo" data-w="117" data-usable="1"><title>ams01 ⇄ laptop_bo · weight 117</title><line class="hit" x1="661.1" y1="222.4" x2="859.7" y2="178.1"/><line class="vis" x1="661.1" y1="222.4" x2="859.7" y2="178.1" stroke-width="1.5"/><text class="tv-wlabel halo" x="760.4" y="196.3">117</text><text class="tv-wlabel" x="760.4" y="196.3">117</text></g>
+<g class="tv-link bidir" data-a="ams01" data-b="laptop_flo" data-w="25" data-usable="1"><title>ams01 ⇄ laptop_flo · weight 25</title><line class="hit" x1="661.1" y1="222.4" x2="542.3" y2="116.1"/><line class="vis" x1="661.1" y1="222.4" x2="542.3" y2="116.1" stroke-width="1.9"/><text class="tv-wlabel halo" x="601.7" y="165.3">25</text><text class="tv-wlabel" x="601.7" y="165.3">25</text></g>
+<g class="tv-link bidir" data-a="ams01" data-b="nyc01" data-w="79" data-usable="1"><title>ams01 ⇄ nyc01 · weight 79</title><line class="hit" x1="661.1" y1="222.4" x2="632.2" y2="405.2"/><line class="vis" x1="661.1" y1="222.4" x2="632.2" y2="405.2" stroke-width="1.6"/><text class="tv-wlabel halo" x="646.6" y="309.8">79</text><text class="tv-wlabel" x="646.6" y="309.8">79</text></g>
+<g class="tv-link bidir" data-a="ams01" data-b="office_cork" data-w="26" data-usable="1"><title>ams01 ⇄ office_cork · weight 26</title><line class="hit" x1="661.1" y1="222.4" x2="679.6" y2="90.0"/><line class="vis" x1="661.1" y1="222.4" x2="679.6" y2="90.0" stroke-width="1.9"/><text class="tv-wlabel halo" x="670.3" y="152.2">26</text><text class="tv-wlabel" x="670.3" y="152.2">26</text></g>
+<g class="tv-link bidir" data-a="ams01" data-b="office_dub" data-w="21" data-usable="1"><title>ams01 ⇄ office_dub · weight 21</title><line class="hit" x1="661.1" y1="222.4" x2="769.1" y2="108.8"/><line class="vis" x1="661.1" y1="222.4" x2="769.1" y2="108.8" stroke-width="2.0"/><text class="tv-wlabel halo" x="715.1" y="161.6">21</text><text class="tv-wlabel" x="715.1" y="161.6">21</text></g>
+<g class="tv-link bidir" data-a="dc_tokyo" data-b="sin01" data-w="68" data-usable="1"><title>dc_tokyo ⇄ sin01 · weight 68</title><line class="hit" x1="441.4" y1="615.0" x2="454.9" y2="487.9"/><line class="vis" x1="441.4" y1="615.0" x2="454.9" y2="487.9" stroke-width="1.6"/><text class="tv-wlabel halo" x="448.2" y="547.4">68</text><text class="tv-wlabel" x="448.2" y="547.4">68</text></g>
+<g class="tv-link bidir" data-a="fra01" data-b="home_lab" data-w="18" data-usable="1"><title>fra01 ⇄ home_lab · weight 18</title><line class="hit" x1="482.7" y1="333.5" x2="720.2" y2="305.2"/><line class="vis" x1="482.7" y1="333.5" x2="720.2" y2="305.2" stroke-width="2.1"/><text class="tv-wlabel halo" x="601.4" y="315.4">18</text><text class="tv-wlabel" x="601.4" y="315.4">18</text></g>
+<g class="tv-link bidir" data-a="fra01" data-b="laptop_ana" data-w="68" data-usable="1"><title>fra01 ⇄ laptop_ana · weight 68</title><line class="hit" x1="482.7" y1="333.5" x2="298.2" y2="383.2"/><line class="vis" x1="482.7" y1="333.5" x2="298.2" y2="383.2" stroke-width="1.6"/><text class="tv-wlabel halo" x="390.5" y="354.4">68</text><text class="tv-wlabel" x="390.5" y="354.4">68</text></g>
+<g class="tv-link bidir" data-a="fra01" data-b="laptop_ed" data-w="29" data-usable="1"><title>fra01 ⇄ laptop_ed · weight 29</title><line class="hit" x1="482.7" y1="333.5" x2="269.6" y2="303.2"/><line class="vis" x1="482.7" y1="333.5" x2="269.6" y2="303.2" stroke-width="1.8"/><text class="tv-wlabel halo" x="376.1" y="314.4">29</text><text class="tv-wlabel" x="376.1" y="314.4">29</text></g>
+<g class="tv-link bidir" data-a="fra01" data-b="nyc01" data-w="88" data-usable="1"><title>fra01 ⇄ nyc01 · weight 88</title><line class="hit" x1="482.7" y1="333.5" x2="632.2" y2="405.2"/><line class="vis" x1="482.7" y1="333.5" x2="632.2" y2="405.2" stroke-width="1.5"/><text class="tv-wlabel halo" x="557.4" y="365.4">88</text><text class="tv-wlabel" x="557.4" y="365.4">88</text></g>
+<g class="tv-link bidir" data-a="fra01" data-b="office_ber" data-w="14" data-usable="1"><title>fra01 ⇄ office_ber · weight 14</title><line class="hit" x1="482.7" y1="333.5" x2="348.7" y2="238.2"/><line class="vis" x1="482.7" y1="333.5" x2="348.7" y2="238.2" stroke-width="2.3"/><text class="tv-wlabel halo" x="415.7" y="281.9">14</text><text class="tv-wlabel" x="415.7" y="281.9">14</text></g>
+<g class="tv-link bidir" data-a="fra01" data-b="sin01" data-w="162" data-usable="1"><title>fra01 ⇄ sin01 · weight 162</title><line class="hit" x1="482.7" y1="333.5" x2="454.9" y2="487.9"/><line class="vis" x1="482.7" y1="333.5" x2="454.9" y2="487.9" stroke-width="1.5"/><text class="tv-wlabel halo" x="468.8" y="406.7">162</text><text class="tv-wlabel" x="468.8" y="406.7">162</text></g>
+<g class="tv-link oneway" data-a="home_lab" data-b="sensor_hub" data-w="5" data-usable="0"><title>sensor_hub → home_lab only (no return edge) · weight 5</title><line class="hit" x1="720.2" y1="305.2" x2="930.4" y2="320.4"/><line class="vis" x1="720.2" y1="305.2" x2="930.4" y2="320.4" stroke-width="4.0"/><text class="tv-wlabel halo" x="825.3" y="308.8">5</text><text class="tv-wlabel" x="825.3" y="308.8">5</text></g>
+<g class="tv-link bidir" data-a="laptop_cy" data-b="nyc01" data-w="23" data-usable="1"><title>laptop_cy ⇄ nyc01 · weight 23</title><line class="hit" x1="701.0" y1="526.7" x2="632.2" y2="405.2"/><line class="vis" x1="701.0" y1="526.7" x2="632.2" y2="405.2" stroke-width="2.0"/><text class="tv-wlabel halo" x="666.6" y="462.0">23</text><text class="tv-wlabel" x="666.6" y="462.0">23</text></g>
+<g class="tv-link bidir" data-a="laptop_di" data-b="sin01" data-w="51" data-usable="1"><title>laptop_di ⇄ sin01 · weight 51</title><line class="hit" x1="296.8" y1="569.4" x2="454.9" y2="487.9"/><line class="vis" x1="296.8" y1="569.4" x2="454.9" y2="487.9" stroke-width="1.7"/><text class="tv-wlabel halo" x="375.9" y="524.6">51</text><text class="tv-wlabel" x="375.9" y="524.6">51</text></g>
+<g class="tv-link bidir" data-a="nyc01" data-b="office_sfo" data-w="70" data-usable="1"><title>nyc01 ⇄ office_sfo · weight 70</title><line class="hit" x1="632.2" y1="405.2" x2="811.8" y2="472.7"/><line class="vis" x1="632.2" y1="405.2" x2="811.8" y2="472.7" stroke-width="1.6"/><text class="tv-wlabel halo" x="722.0" y="435.0">70</text><text class="tv-wlabel" x="722.0" y="435.0">70</text></g>
+<g class="tv-link bidir" data-a="nyc01" data-b="sin01" data-w="231" data-usable="1"><title>nyc01 ⇄ sin01 · weight 231</title><line class="hit" x1="632.2" y1="405.2" x2="454.9" y2="487.9"/><line class="vis" x1="632.2" y1="405.2" x2="454.9" y2="487.9" stroke-width="1.5"/><text class="tv-wlabel halo" x="543.5" y="442.5">231</text><text class="tv-wlabel" x="543.5" y="442.5">231</text></g>
+<g class="tv-link bidir" data-a="office_cork" data-b="office_dub" data-w="8" data-usable="1"><title>office_cork ⇄ office_dub · weight 8</title><line class="hit" x1="679.6" y1="90.0" x2="769.1" y2="108.8"/><line class="vis" x1="679.6" y1="90.0" x2="769.1" y2="108.8" stroke-width="3.0"/><text class="tv-wlabel halo" x="724.3" y="95.4">8</text><text class="tv-wlabel" x="724.3" y="95.4">8</text></g>
+</g>
+<g class="tv-nodes">
+<g class="tv-node up" data-name="ams01" data-x="661.1" data-y="222.4" transform="translate(661.1,222.4)"><title>ams01
+reachable
+address: 203.0.113.20:655
+subnets: 10.10.2.0/24
+next hop: ams01
+received: 4.6 GiB · sent: 2.6 GiB
+links: 7</title><circle class="body" r="20.9"/><text class="tv-label halo" y="37.9">ams01</text><text class="tv-label" y="37.9">ams01</text><text class="tv-sub halo" y="51.9">10.10.2.0/24</text><text class="tv-sub" y="51.9">10.10.2.0/24</text></g>
+<g class="tv-node up" data-name="dc_tokyo" data-x="441.4" data-y="615.0" transform="translate(441.4,615.0)"><title>dc_tokyo
+reachable
+address: 198.51.100.132:655
+subnets: 10.20.5.0/24
+next hop: sin01
+received: 1.2 GiB · sent: 3.2 GiB
+links: 1</title><circle class="body" r="16.0"/><text class="tv-label halo" y="33.0">dc_tokyo</text><text class="tv-label" y="33.0">dc_tokyo</text><text class="tv-sub halo" y="47.0">10.20.5.0/24</text><text class="tv-sub" y="47.0">10.20.5.0/24</text></g>
+<g class="tv-node up local" data-name="fra01" data-x="482.7" data-y="333.5" transform="translate(482.7,333.5)"><title>fra01 (local node)
+reachable
+address: 203.0.113.10:655
+subnets: 10.10.1.0/24
+links: 7</title><circle class="ring" r="26.9"/><circle class="body" r="20.9"/><text class="tv-label halo" y="37.9">fra01</text><text class="tv-label" y="37.9">fra01</text><text class="tv-sub halo" y="51.9">10.10.1.0/24</text><text class="tv-sub" y="51.9">10.10.1.0/24</text></g>
+<g class="tv-node up" data-name="home_lab" data-x="720.2" data-y="305.2" transform="translate(720.2,305.2)"><title>home_lab
+reachable
+address: 198.51.100.116:655
+subnets: 10.30.1.0/24
+next hop: home_lab
+received: 6.1 GiB · sent: 7.5 GiB
+links: 3</title><circle class="body" r="18.2"/><text class="tv-label halo" y="35.2">home_lab</text><text class="tv-label" y="35.2">home_lab</text><text class="tv-sub halo" y="49.2">10.30.1.0/24</text><text class="tv-sub" y="49.2">10.30.1.0/24</text></g>
+<g class="tv-node up" data-name="laptop_ana" data-x="298.2" data-y="383.2" transform="translate(298.2,383.2)"><title>laptop_ana
+reachable
+subnets: 10.99.1.1/32
+next hop: laptop_ana
+received: 8.5 GiB · sent: 1.7 GiB
+links: 1</title><circle class="body" r="16.0"/><text class="tv-label halo" y="33.0">laptop_ana</text><text class="tv-label" y="33.0">laptop_ana</text><text class="tv-sub halo" y="47.0">10.99.1.1/32</text><text class="tv-sub" y="47.0">10.99.1.1/32</text></g>
+<g class="tv-node up" data-name="laptop_bo" data-x="859.7" data-y="178.1" transform="translate(859.7,178.1)"><title>laptop_bo
+reachable
+subnets: 10.99.2.1/32
+next hop: ams01
+received: 2.7 GiB · sent: 5.3 GiB
+links: 1</title><circle class="body" r="16.0"/><text class="tv-label halo" y="33.0">laptop_bo</text><text class="tv-label" y="33.0">laptop_bo</text><text class="tv-sub halo" y="47.0">10.99.2.1/32</text><text class="tv-sub" y="47.0">10.99.2.1/32</text></g>
+<g class="tv-node up" data-name="laptop_cy" data-x="701.0" data-y="526.7" transform="translate(701.0,526.7)"><title>laptop_cy
+reachable
+subnets: 10.99.3.1/32
+next hop: nyc01
+received: 1.8 GiB · sent: 3.4 GiB
+links: 1</title><circle class="body" r="16.0"/><text class="tv-label halo" y="33.0">laptop_cy</text><text class="tv-label" y="33.0">laptop_cy</text><text class="tv-sub halo" y="47.0">10.99.3.1/32</text><text class="tv-sub" y="47.0">10.99.3.1/32</text></g>
+<g class="tv-node up" data-name="laptop_di" data-x="296.8" data-y="569.4" transform="translate(296.8,569.4)"><title>laptop_di
+reachable
+subnets: 10.99.4.1/32
+next hop: sin01
+received: 8.2 GiB · sent: 6.8 GiB
+links: 1</title><circle class="body" r="16.0"/><text class="tv-label halo" y="33.0">laptop_di</text><text class="tv-label" y="33.0">laptop_di</text><text class="tv-sub halo" y="47.0">10.99.4.1/32</text><text class="tv-sub" y="47.0">10.99.4.1/32</text></g>
+<g class="tv-node up" data-name="laptop_ed" data-x="269.6" data-y="303.2" transform="translate(269.6,303.2)"><title>laptop_ed
+reachable
+subnets: 10.99.5.1/32
+next hop: laptop_ed
+received: 6.9 GiB · sent: 1.4 GiB
+links: 1</title><circle class="body" r="16.0"/><text class="tv-label halo" y="33.0">laptop_ed</text><text class="tv-label" y="33.0">laptop_ed</text><text class="tv-sub halo" y="47.0">10.99.5.1/32</text><text class="tv-sub" y="47.0">10.99.5.1/32</text></g>
+<g class="tv-node up" data-name="laptop_flo" data-x="542.3" data-y="116.1" transform="translate(542.3,116.1)"><title>laptop_flo
+reachable
+subnets: 10.99.6.1/32
+next hop: ams01
+received: 2.0 GiB · sent: 1.2 GiB
+links: 1</title><circle class="body" r="16.0"/><text class="tv-label halo" y="33.0">laptop_flo</text><text class="tv-label" y="33.0">laptop_flo</text><text class="tv-sub halo" y="47.0">10.99.6.1/32</text><text class="tv-sub" y="47.0">10.99.6.1/32</text></g>
+<g class="tv-node up" data-name="nyc01" data-x="632.2" data-y="405.2" transform="translate(632.2,405.2)"><title>nyc01
+reachable
+address: 198.51.100.30:655
+subnets: 10.10.3.0/24
+next hop: nyc01
+received: 2.3 GiB · sent: 880.4 MiB
+links: 5</title><circle class="body" r="19.7"/><text class="tv-label halo" y="36.7">nyc01</text><text class="tv-label" y="36.7">nyc01</text><text class="tv-sub halo" y="50.7">10.10.3.0/24</text><text class="tv-sub" y="50.7">10.10.3.0/24</text></g>
+<g class="tv-node up" data-name="office_ber" data-x="348.7" data-y="238.2" transform="translate(348.7,238.2)"><title>office_ber
+reachable
+address: 198.51.100.86:655
+subnets: 10.20.3.0/24
+next hop: office_ber
+received: 8.4 GiB · sent: 4.8 GiB
+links: 1</title><circle class="body" r="16.0"/><text class="tv-label halo" y="33.0">office_ber</text><text class="tv-label" y="33.0">office_ber</text><text class="tv-sub halo" y="47.0">10.20.3.0/24</text><text class="tv-sub" y="47.0">10.20.3.0/24</text></g>
+<g class="tv-node up" data-name="office_cork" data-x="679.6" data-y="90.0" transform="translate(679.6,90.0)"><title>office_cork
+reachable
+address: 198.51.100.114:655
+subnets: 10.20.2.0/24
+next hop: ams01
+received: 1.7 GiB · sent: 2.2 GiB
+links: 2</title><circle class="body" r="17.2"/><text class="tv-label halo" y="34.2">office_cork</text><text class="tv-label" y="34.2">office_cork</text><text class="tv-sub halo" y="48.2">10.20.2.0/24</text><text class="tv-sub" y="48.2">10.20.2.0/24</text></g>
+<g class="tv-node up" data-name="office_dub" data-x="769.1" data-y="108.8" transform="translate(769.1,108.8)"><title>office_dub
+reachable
+address: 198.51.100.201:655
+subnets: 10.20.1.0/24
+next hop: ams01
+received: 3.8 GiB · sent: 1.6 GiB
+links: 2</title><circle class="body" r="17.2"/><text class="tv-label halo" y="34.2">office_dub</text><text class="tv-label" y="34.2">office_dub</text><text class="tv-sub halo" y="48.2">10.20.1.0/24</text><text class="tv-sub" y="48.2">10.20.1.0/24</text></g>
+<g class="tv-node up" data-name="office_sfo" data-x="811.8" data-y="472.7" transform="translate(811.8,472.7)"><title>office_sfo
+reachable
+address: 198.51.100.55:655
+subnets: 10.20.4.0/24
+next hop: nyc01
+received: 2.5 GiB · sent: 6.1 GiB
+links: 1</title><circle class="body" r="16.0"/><text class="tv-label halo" y="33.0">office_sfo</text><text class="tv-label" y="33.0">office_sfo</text><text class="tv-sub halo" y="47.0">10.20.4.0/24</text><text class="tv-sub" y="47.0">10.20.4.0/24</text></g>
+<g class="tv-node down" data-name="pi_garage" data-x="600.0" data-y="700.0" transform="translate(600.0,700.0)"><title>pi_garage
+unreachable
+subnets: 10.30.2.0/24
+links: 0</title><circle class="body" r="13.0"/><text class="tv-label halo" y="30.0">pi_garage</text><text class="tv-label" y="30.0">pi_garage</text><text class="tv-sub halo" y="44.0">10.30.2.0/24</text><text class="tv-sub" y="44.0">10.30.2.0/24</text></g>
+<g class="tv-node up" data-name="sensor_hub" data-x="930.4" data-y="320.4" transform="translate(930.4,320.4)"><title>sensor_hub
+reachable
+address: 192.0.2.77:655
+subnets: 10.30.3.0/24
+received: 4.7 GiB · sent: 6.2 GiB
+links: 1</title><circle class="body" r="16.0"/><text class="tv-label halo" y="33.0">sensor_hub</text><text class="tv-label" y="33.0">sensor_hub</text><text class="tv-sub halo" y="47.0">10.30.3.0/24</text><text class="tv-sub" y="47.0">10.30.3.0/24</text></g>
+<g class="tv-node up" data-name="sin01" data-x="454.9" data-y="487.9" transform="translate(454.9,487.9)"><title>sin01
+reachable
+address: 192.0.2.40:655
+subnets: 10.10.4.0/24
+next hop: sin01
+received: 8.4 GiB · sent: 1.7 GiB
+links: 4</title><circle class="body" r="19.0"/><text class="tv-label halo" y="36.0">sin01</text><text class="tv-label" y="36.0">sin01</text><text class="tv-sub halo" y="50.0">10.10.4.0/24</text><text class="tv-sub" y="50.0">10.10.4.0/24</text></g>
+</g>
+<g class="tv-legend" transform="translate(32,770)"><circle class="lg-up" cx="7" cy="0" r="6"/><text x="22" y="4">reachable</text><circle class="lg-down" cx="113" cy="0" r="6"/><text x="128" y="4">unreachable</text><circle class="lg-local" cx="231" cy="0" r="9"/><text x="246" y="4">local node</text><line class="lgl bidir" x1="336" y1="0" x2="362" y2="0"/><text x="372" y="4">link (both directions)</text><line class="lgl oneway" x1="539" y1="0" x2="565" y2="0"/><text x="575" y="4">one direction only</text></g>
+</svg>

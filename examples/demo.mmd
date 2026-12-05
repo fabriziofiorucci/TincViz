@@ -1,0 +1,46 @@
+graph LR
+  n_ams01(["ams01<br/>10.10.2.0/24"])
+  n_dc_tokyo(["dc_tokyo<br/>10.20.5.0/24"])
+  n_fra01(["fra01<br/>10.10.1.0/24"])
+  n_home_lab(["home_lab<br/>10.30.1.0/24"])
+  n_laptop_ana(["laptop_ana<br/>10.99.1.1/32"])
+  n_laptop_bo(["laptop_bo<br/>10.99.2.1/32"])
+  n_laptop_cy(["laptop_cy<br/>10.99.3.1/32"])
+  n_laptop_di(["laptop_di<br/>10.99.4.1/32"])
+  n_laptop_ed(["laptop_ed<br/>10.99.5.1/32"])
+  n_laptop_flo(["laptop_flo<br/>10.99.6.1/32"])
+  n_nyc01(["nyc01<br/>10.10.3.0/24"])
+  n_office_ber(["office_ber<br/>10.20.3.0/24"])
+  n_office_cork(["office_cork<br/>10.20.2.0/24"])
+  n_office_dub(["office_dub<br/>10.20.1.0/24"])
+  n_office_sfo(["office_sfo<br/>10.20.4.0/24"])
+  n_pi_garage(["pi_garage<br/>10.30.2.0/24"])
+  n_sensor_hub(["sensor_hub<br/>10.30.3.0/24"])
+  n_sin01(["sin01<br/>10.10.4.0/24"])
+  n_ams01 ---|9| n_fra01
+  n_ams01 ---|33| n_home_lab
+  n_ams01 ---|117| n_laptop_bo
+  n_ams01 ---|25| n_laptop_flo
+  n_ams01 ---|79| n_nyc01
+  n_ams01 ---|26| n_office_cork
+  n_ams01 ---|21| n_office_dub
+  n_dc_tokyo ---|68| n_sin01
+  n_fra01 ---|18| n_home_lab
+  n_fra01 ---|68| n_laptop_ana
+  n_fra01 ---|29| n_laptop_ed
+  n_fra01 ---|88| n_nyc01
+  n_fra01 ---|14| n_office_ber
+  n_fra01 ---|162| n_sin01
+  n_sensor_hub -.->|5| n_home_lab
+  n_laptop_cy ---|23| n_nyc01
+  n_laptop_di ---|51| n_sin01
+  n_nyc01 ---|70| n_office_sfo
+  n_nyc01 ---|231| n_sin01
+  n_office_cork ---|8| n_office_dub
+  classDef up fill:#16a34a,stroke:#0f172a,color:#fff
+  classDef down fill:#dc2626,stroke:#0f172a,color:#fff
+  classDef unknown fill:#64748b,stroke:#0f172a,color:#fff
+  classDef local stroke:#0ea5e9,stroke-width:4px
+  class n_ams01,n_dc_tokyo,n_fra01,n_home_lab,n_laptop_ana,n_laptop_bo,n_laptop_cy,n_laptop_di,n_laptop_ed,n_laptop_flo,n_nyc01,n_office_ber,n_office_cork,n_office_dub,n_office_sfo,n_sensor_hub,n_sin01 up
+  class n_pi_garage down
+  class n_fra01 local
