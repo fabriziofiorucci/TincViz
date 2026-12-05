@@ -5,8 +5,7 @@
 **See your [tinc](https://www.tinc-vpn.org/) VPN mesh.**
 Run it as a **web application** that serves a live, self-refreshing map of your VPN, or turn `tinc dump` output and config files into an interactive page, a crisp SVG, or a diagram you can paste into Markdown.
 
-[![CI](https://github.com/fabriziofiorucci/tincviz/actions/workflows/ci.yml/badge.svg)](https://github.com/fabriziofiorucci/tincviz/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.8%2B-blue)
+[![Python](https://img.shields.io/badge/python-3.8%2B-blue)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey.svg)](LICENSE)
 
