@@ -5,7 +5,7 @@
 **See your [tinc](https://www.tinc-vpn.org/) VPN mesh.**
 Run it as a **web application** that serves a live, self-refreshing map of your VPN, or turn `tinc dump` output and config files into an interactive page, a crisp SVG, or a diagram you can paste into Markdown.
 
-[![CI](https://github.com/YOUR-USER/tincviz/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR-USER/tincviz/actions/workflows/ci.yml)
+[![CI](https://github.com/fabriziofiorucci/tincviz/actions/workflows/ci.yml/badge.svg)](https://github.com/fabriziofiorucci/tincviz/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.8%2B-blue)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey.svg)](LICENSE)
@@ -39,13 +39,13 @@ tinc is wonderful at building a self-healing mesh and terrible at telling you wh
 ## Install
 
 ```bash
-pip install git+https://github.com/YOUR-USER/tincviz
+pip install git+https://github.com/fabriziofiorucci/tincviz
 ```
 
 Or from a clone:
 
 ```bash
-git clone https://github.com/YOUR-USER/tincviz
+git clone https://github.com/fabriziofiorucci/tincviz
 cd tincviz
 pip install .          # or: pip install -e ".[dev]" for development
 ```
@@ -522,7 +522,7 @@ What it reads from each dump line:
 ## Compatibility and limitations
 
 - **tinc 1.1+** supports `tinc dump`, so `tincviz live` works. **tinc 1.0** works through the `SIGUSR2` syslog route described above.
-- The parsers are written against the documented `dump` output formats and are deliberately tolerant of extra or reordered fields. If your tinc version prints something that isn't understood, please [open an issue](https://github.com/YOUR-USER/tincviz/issues) with a (redacted) sample.
+- The parsers are written against the documented `dump` output formats and are deliberately tolerant of extra or reordered fields. If your tinc version prints something that isn't understood, please [open an issue](https://github.com/fabriziofiorucci/tincviz/issues) with a (redacted) sample.
 - `dump` reports only what the queried node knows. Edges between nodes it cannot see are not drawn.
 - Config mode shows intent (`ConnectTo`), not reality. A configured link may not be established, and an established link may not be configured on either side.
 - Traffic is only what the queried node sees (traffic exchanged with each node), and tinc 1.0's syslog dump contains no counters, so the traffic view needs tinc 1.1+. Rates are averages over the sampling interval.
@@ -534,7 +534,7 @@ What it reads from each dump line:
 ## Development
 
 ```bash
-git clone https://github.com/YOUR-USER/tincviz && cd tincviz
+git clone https://github.com/fabriziofiorucci/tincviz && cd tincviz
 python -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
 pytest
